@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Đăng Ký - Thế Giới Tiệc Cưới</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-header">
+        <h2>Đăng Ký Tài Khoản</h2>
+        <p>Tạo tài khoản để trải nghiệm dịch vụ cưới tốt nhất</p>
+      </div>
+
+      <form action="{{ url_for('register') }}" method="POST">
+        <div class="form-group">
+          <label for="username">Tài khoản</label>
+          <div class="input-wrapper">
+            <input type="text" id="username" name="username" placeholder="Nhập tên đăng nhập" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="fullname">Họ và tên</label>
+          <div class="input-wrapper">
+            <input type="text" id="fullname" name="fullname" placeholder="Nhập họ và tên" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email</label>
+          <div class="input-wrapper">
+            <input type="email" id="email" name="email" placeholder="Nhập địa chỉ email (Gmail)" required>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="password">Mật khẩu</label>
+          <div class="input-wrapper">
+            <input type="password" id="password" name="password" placeholder="Tạo mật khẩu" required>
+            <i class="fa-regular fa-eye toggle-password" onclick="togglePassword('password', this)"></i>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="confirm_password">Nhập lại mật khẩu</label>
+          <div class="input-wrapper">
+            <input type="password" id="confirm_password" name="confirm_password" placeholder="Xác nhận mật khẩu" required>
+            <i class="fa-regular fa-eye toggle-password" onclick="togglePassword('confirm_password', this)"></i>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-gold btn-block">Đăng ký</button>
+      </form>
+
+      <div class="auth-links">
+        <p>Đã có tài khoản? <a href="{{ url_for('login') }}">Đăng nhập</a></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function togglePassword(inputId, iconElement) {
+      const input = document.getElementById(inputId);
+      if (input.type === 'password') {
+        input.type = 'text';
+        iconElement.classList.remove('fa-eye');
+        iconElement.classList.add('fa-eye-slash');
+      } else {
+        input.type = 'password';
+        iconElement.classList.remove('fa-eye-slash');
+        iconElement.classList.add('fa-eye');
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Bảng điều khiển Quản lý - Thế Giới Tiệc Cưới</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --primary-gold: #c39d6b;
+      --dark-bg: #333;
+      --light-bg: #f9f9f9;
+      --border-color: #eaeaea;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background-color: var(--light-bg); color: #333; display: flex; height: 100vh; overflow: hidden; }
+    
+    /* Sidebar */
+    .sidebar { width: 250px; background-color: var(--dark-bg); color: #fff; display: flex; flex-direction: column; }
+    .sidebar-header { padding: 20px; text-align: center; border-bottom: 1px solid #444; }
+    .sidebar-header h2 { color: var(--primary-gold); font-size: 20px; }
+    .sidebar-menu { flex: 1; padding-top: 20px; }
+    .sidebar-menu button {
+      width: 100%; padding: 15px 20px; background: none; border: none; color: #ccc; text-align: left;
+      font-size: 15px; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; gap: 10px;
+    }
+    .sidebar-menu button:hover, .sidebar-menu button.active {
+      background-color: #444; color: var(--primary-gold); border-left: 4px solid var(--primary-gold);
+    }
+    .sidebar-footer { padding: 20px; border-top: 1px solid #444; }
+    .sidebar-footer a { color: #fff; text-decoration: none; display: flex; align-items: center; gap: 10px; }
+    
+    /* Main Content */
+    .main-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .topbar {
+      height: 60px; background: #fff; border-bottom: 1px solid var(--border-color);
+      display: flex; align-items: center; justify-content: flex-end; padding: 0 30px;
+    }
+    .user-profile { font-weight: 600; display: flex; align-items: center; gap: 10px; }
+    
+    .content-area { flex: 1; padding: 30px; overflow-y: auto; }
+    
+    /* Tabs */
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: fadeIn 0.3s; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    
+    .card { background: #fff; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); padding: 20px; margin-bottom: 20px; }
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th, .data-table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid var(--border-color); }
+    .data-table th { background-color: #f5f5f5; font-weight: 600; }
+    .data-table tr:hover { background-color: #fdfdfd; }
+    
+    .btn-action { padding: 6px 12px; background-color: #1976d2; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 13px; }
+    .btn-action:hover { background-color: #1565c0; }
+    
+    .badge { padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+    .badge-resolved { background-color: #e8f5e9; color: #2e7d32; }
+
+    /* Modal - Biến thành Side Panel */
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: flex-end; align-items: stretch; }
+    .modal-box { background: #fff; width: calc(100% - 250px); height: 100vh; padding: 40px 60px; box-shadow: -4px 0 20px rgba(0,0,0,0.1); overflow-y: auto; animation: slideInRight 0.3s forwards; border-radius: 0; }
+    @keyframes slideInRight { from { transform: translateX(100%); } to { transform: translateX(0); } }
+    .modal-box h3 { margin-bottom: 30px; color: var(--primary-gold); font-size: 24px; border-bottom: 2px solid var(--border-color); padding-bottom: 15px; }
+    .form-group { margin-bottom: 15px; }
+    .form-group label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 14px; }
+    .form-group input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+    .btn-cancel { padding: 8px 15px; background: #ccc; border: none; border-radius: 4px; cursor: pointer; }
+    .btn-save { padding: 8px 15px; background: var(--primary-gold); color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+
+    /* Stats Grid */
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 20px; }
+    .stat-card { background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); text-align: center; }
+    .stat-card i { font-size: 40px; color: var(--primary-gold); margin-bottom: 15px; }
+    .stat-card h3 { font-size: 16px; color: #666; margin-bottom: 10px; }
+    .stat-card .value { font-size: 28px; font-weight: 700; color: #333; }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h2>TGTC</h2>
+      <p style="font-size: 12px; margin-top: 5px;">Hệ thống Quản lý</p>
+    </div>
+    <div class="sidebar-menu">
+      <button class="tab-button active" onclick="openTab('tab-employees')"><i class="fa-solid fa-users"></i> Quản lý nhân viên</button>
+      <button class="tab-button" onclick="openTab('tab-invoices')"><i class="fa-solid fa-file-invoice-dollar"></i> Hóa đơn đã thanh toán</button>
+      <button class="tab-button" onclick="openTab('tab-stats')"><i class="fa-solid fa-chart-pie"></i> Báo cáo Thống kê</button>
+    </div>
+    <div class="sidebar-footer">
+      <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i> Đăng xuất</a>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="topbar">
+      <div class="user-profile">
+        <i class="fa-solid fa-user-tie" style="font-size: 20px; color: var(--primary-gold);"></i>
+        Xin chào, {{ session['user_name'] }} (Quản lý)
+      </div>
+    </div>
+    
+    <div class="content-area">
+      <!-- Tab: Employees -->
+      <div id="tab-employees" class="tab-content active">
+        <h2 style="margin-bottom: 20px;">Quản lý Nhân viên</h2>
+        <div class="card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tài khoản</th>
+                <th>Tên nhân viên</th>
+                <th>SĐT</th>
+                <th>Ngày bắt đầu</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for emp in employees %}
+              <tr>
+                <td>{{ emp.username }}</td>
+                <td><strong>{{ emp.fullname }}</strong></td>
+                <td>{{ emp.phone or 'Chưa cập nhật' }}</td>
+                <td>{{ emp.start_date or 'Chưa cập nhật' }}</td>
+                <td><span class="badge badge-resolved">{{ emp.status }}</span></td>
+                <td>
+                  <button class="btn-action" style="background:#f1f1f1; color:#333; margin-right:5px;" onclick="openViewProfileModal('{{ emp.fullname }}', '{{ emp.phone or '' }}', '{{ emp.start_date or '' }}', '{{ emp.address or '' }}', '{{ emp.dob or '' }}', '{{ emp.avatar or '' }}', '{{ emp.position or '' }}', '{{ emp.email or '' }}', '{{ emp.rating or '' }}')">
+                    <i class="fa-solid fa-eye"></i> Xem hồ sơ
+                  </button>
+                  <button class="btn-action" onclick="openEditModal('{{ emp.username }}', '{{ emp.fullname }}', '{{ emp.phone or '' }}', '{{ emp.start_date or '' }}', '{{ emp.address or '' }}', '{{ emp.dob or '' }}', '{{ emp.avatar or '' }}', '{{ emp.position or '' }}', '{{ emp.email or '' }}', '{{ emp.rating or '' }}')">
+                    <i class="fa-solid fa-pen-to-square"></i> Cập nhật
+                  </button>
+                </td>
+              </tr>
+              {% else %}
+              <tr><td colspan="6" style="text-align: center;">Chưa có nhân viên nào.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab: Invoices -->
+      <div id="tab-invoices" class="tab-content">
+        <h2 style="margin-bottom: 20px;">Hóa đơn đã thanh toán</h2>
+        <div class="card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Mã HĐ</th>
+                <th>Khách hàng</th>
+                <th>Tổng tiền</th>
+                <th>Ngày thanh toán</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for inv in invoices %}
+              <tr>
+                <td><strong>{{ inv.invoice_code }}</strong></td>
+                <td>{{ inv.customer_name }}</td>
+                <td style="color: #d32f2f; font-weight: 600;">{{ "{:,.0f}".format(inv.total_amount).replace(',', '.') }} VNĐ</td>
+                <td>{{ inv.date }}</td>
+                <td><span class="badge badge-resolved">Đã thanh toán</span></td>
+                <td>
+                  <button class="btn-action" style="background:#f1f1f1; color:#333;" onclick="openInvoiceDetailModal('{{ inv.id }}', '{{ inv.invoice_code }}', '{{ inv.customer_name }}', '{{ inv.phone }}', '{{ inv.email }}', '{{ inv.date }}', '{{ '{:,.0f}'.format(inv.total_amount).replace(',', '.') }} VNĐ')">
+                    <i class="fa-solid fa-eye"></i> Chi tiết
+                  </button>
+                  <div id="invoice-items-{{ inv.id }}" style="display:none;">{{ inv.items_json }}</div>
+                </td>
+              </tr>
+              {% else %}
+              <tr><td colspan="6" style="text-align: center;">Chưa có hóa đơn nào.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab: Stats -->
+      <div id="tab-stats" class="tab-content">
+        <h2 style="margin-bottom: 20px;">Báo cáo Thống kê</h2>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <i class="fa-solid fa-money-bill-trend-up"></i>
+            <h3>Tổng doanh thu tháng</h3>
+            <div class="value">{{ "{:,.0f}".format(total_revenue).replace(',', '.') }}đ</div>
+          </div>
+          <div class="stat-card">
+            <i class="fa-solid fa-file-contract"></i>
+            <h3>Hợp đồng đã chốt</h3>
+            <div class="value">{{ total_contracts }}</div>
+          </div>
+          <div class="stat-card">
+            <i class="fa-solid fa-users"></i>
+            <h3>Tổng nhân viên</h3>
+            <div class="value">{{ employees|length }}</div>
+          </div>
+        </div>
+        <div class="card" style="padding: 20px; background: #fff;">
+          <canvas id="revenueChart" height="100"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Employee Edit Modal -->
+  <div id="edit-modal" class="modal-overlay">
+    <div class="modal-box">
+      <h3>Cập nhật thông tin Nhân viên</h3>
+      <input type="hidden" id="edit-username">
+      
+      <div class="form-group">
+        <label>Tên nhân viên</label>
+        <input type="text" id="edit-fullname" readonly style="background: #f1f1f1;">
+      </div>
+      <div class="form-group">
+        <label>Ảnh nhân viên (Tải lên từ máy)</label>
+        <input type="file" id="edit-avatar-file" accept="image/*">
+        <input type="hidden" id="edit-avatar">
+        <div style="margin-top: 5px; font-size: 12px; color: #666;" id="current-avatar-hint"></div>
+      </div>
+      <div class="form-group">
+        <label>Chức vụ</label>
+        <input type="text" id="edit-position" placeholder="Ví dụ: Tư vấn viên, Nhiếp ảnh gia...">
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="edit-email" placeholder="Nhập email...">
+      </div>
+      <div class="form-group">
+        <label>Đánh giá hiệu suất (1-5 sao)</label>
+        <input type="number" id="edit-rating" min="1" max="5" placeholder="1 đến 5">
+      </div>
+      <div class="form-group">
+        <label>Số điện thoại</label>
+        <input type="text" id="edit-phone" placeholder="Nhập SĐT...">
+      </div>
+      <div class="form-group">
+        <label>Ngày sinh</label>
+        <input type="date" id="edit-dob">
+      </div>
+      <div class="form-group">
+        <label>Địa chỉ</label>
+        <input type="text" id="edit-address" placeholder="Nhập địa chỉ...">
+      </div>
+      <div class="form-group">
+        <label>Ngày bắt đầu làm việc</label>
+        <input type="date" id="edit-start">
+      </div>
+      
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeEditModal()">Hủy</button>
+        <button class="btn-save" onclick="saveEmployee()">Lưu thay đổi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Employee View Profile Modal -->
+  <div id="view-profile-modal" class="modal-overlay">
+    <div class="modal-box" style="width: 500px; height: auto; border-radius: 8px; animation: none; transform: none; padding: 30px;">
+      <h3 style="border-bottom: none; margin-bottom: 20px;">Hồ sơ nhân viên</h3>
+      <div style="display: flex; gap: 20px;">
+        <div style="width: 120px; height: 120px; flex-shrink: 0;">
+          <img id="view-avatar" src="" alt="Avatar" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: none;">
+          <div id="view-avatar-placeholder" style="width: 100%; height: 100%; border-radius: 50%; background: #f1f1f1; display: flex; align-items: center; justify-content: center; font-size: 40px; color: #ccc;">
+            <i class="fa-solid fa-user"></i>
+          </div>
+        </div>
+        <div style="flex-grow: 1;">
+          <h4 id="view-fullname" style="font-size: 20px; margin-bottom: 5px; color: #333;"></h4>
+          <p style="color: #666; margin-bottom: 15px;"><i class="fa-solid fa-briefcase"></i> <span id="view-position"></span></p>
+          <div style="font-size: 14px; line-height: 1.8;">
+            <p><i class="fa-solid fa-envelope" style="width: 20px;"></i> <span id="view-email"></span></p>
+            <p><i class="fa-solid fa-phone" style="width: 20px;"></i> <span id="view-phone"></span></p>
+            <p><i class="fa-solid fa-star" style="width: 20px; color: #f39c12;"></i> <span id="view-rating"></span></p>
+            <p><i class="fa-solid fa-calendar" style="width: 20px;"></i> Ngày sinh: <span id="view-dob"></span></p>
+            <p><i class="fa-solid fa-location-dot" style="width: 20px;"></i> <span id="view-address"></span></p>
+            <p><i class="fa-solid fa-clock" style="width: 20px;"></i> Ngày bắt đầu: <span id="view-start"></span></p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions" style="margin-top: 30px;">
+        <button class="btn-cancel" onclick="closeViewProfileModal()">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Invoice Detail Modal -->
+  <div id="invoice-detail-modal" class="modal-overlay">
+    <div class="modal-box" style="width: 600px; height: auto; border-radius: 8px; padding: 30px;">
+      <h3 style="border-bottom: 1px solid #eee; padding-bottom: 15px; margin-bottom: 20px;">Chi tiết Hóa đơn: <span id="inv-code" style="color: var(--primary-gold);"></span></h3>
+      
+      <div style="margin-bottom: 20px; line-height: 1.6; font-size: 14px;">
+        <p><strong>Khách hàng:</strong> <span id="inv-customer"></span></p>
+        <p><strong>Số điện thoại:</strong> <span id="inv-phone"></span></p>
+        <p><strong>Email:</strong> <span id="inv-email"></span></p>
+        <p><strong>Ngày thanh toán:</strong> <span id="inv-date"></span></p>
+      </div>
+
+      <h4 style="margin-bottom: 15px; font-size: 16px;">Danh sách dịch vụ</h4>
+      <div style="max-height: 250px; overflow-y: auto; margin-bottom: 20px;">
+        <table class="data-table" style="font-size: 13px;">
+          <thead>
+            <tr>
+              <th>Dịch vụ / Sản phẩm</th>
+              <th style="text-align:center;">SL</th>
+              <th style="text-align:right;">Thành tiền</th>
+            </tr>
+          </thead>
+          <tbody id="inv-items-body">
+            <!-- JS inserts items here -->
+          </tbody>
+        </table>
+      </div>
+
+      <div style="text-align: right; font-size: 18px;">
+        <strong>Tổng cộng:</strong> <span id="inv-total" style="color: red; font-weight: bold; margin-left: 10px;"></span>
+      </div>
+
+      <div class="modal-actions" style="margin-top: 30px;">
+        <button class="btn-cancel" onclick="closeInvoiceDetailModal()">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openInvoiceDetailModal(id, code, customer, phone, email, date, total) {
+      document.getElementById('inv-code').textContent = code;
+      document.getElementById('inv-customer').textContent = customer;
+      document.getElementById('inv-phone').textContent = phone;
+      document.getElementById('inv-email').textContent = email || 'Không có';
+      document.getElementById('inv-date').textContent = date;
+      document.getElementById('inv-total').textContent = total;
+
+      const itemsBody = document.getElementById('inv-items-body');
+      itemsBody.innerHTML = '';
+      
+      try {
+        const itemsJsonStr = document.getElementById('invoice-items-' + id).textContent.trim();
+        if (itemsJsonStr && itemsJsonStr !== 'None' && itemsJsonStr !== 'null') {
+          const items = JSON.parse(itemsJsonStr);
+          if (items.length > 0) {
+            items.forEach(item => {
+              const tr = document.createElement('tr');
+              const totalItem = (item.price * item.quantity).toLocaleString('vi-VN') + ' VNĐ';
+              tr.innerHTML = `
+                <td>
+                  <div style="font-weight:600;">${item.name}</div>
+                  <div style="font-size:12px; color:#666;">${item.category}</div>
+                </td>
+                <td style="text-align:center;">${item.quantity}</td>
+                <td style="text-align:right; font-weight:600; color:#d32f2f;">${totalItem}</td>
+              `;
+              itemsBody.appendChild(tr);
+            });
+          } else {
+            itemsBody.innerHTML = '<tr><td colspan="3" style="text-align:center; padding: 20px;">Chưa có chi tiết dịch vụ</td></tr>';
+          }
+        } else {
+          itemsBody.innerHTML = '<tr><td colspan="3" style="text-align:center; padding: 20px;">Hóa đơn cũ không có thông tin chi tiết</td></tr>';
+        }
+      } catch(e) {
+        console.error("Lỗi parse JSON chi tiết đơn hàng:", e);
+        itemsBody.innerHTML = '<tr><td colspan="3" style="text-align:center; padding: 20px;">Hóa đơn cũ không có thông tin chi tiết</td></tr>';
+      }
+
+      document.getElementById('invoice-detail-modal').style.display = 'flex';
+    }
+
+    function closeInvoiceDetailModal() {
+      document.getElementById('invoice-detail-modal').style.display = 'none';
+    }
+
+    // Initialize Revenue Chart
+    const chartLabels = {{ chart_labels|safe }};
+    const chartData = {{ chart_data|safe }};
+    
+    if (chartLabels.length > 0) {
+      const ctx = document.getElementById('revenueChart').getContext('2d');
+      
+      // Create gradient
+      const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+      gradient.addColorStop(0, 'rgba(194, 163, 88, 0.5)');
+      gradient.addColorStop(1, 'rgba(194, 163, 88, 0.0)');
+
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: chartLabels,
+          datasets: [{
+            label: 'Doanh thu',
+            data: chartData,
+            borderColor: '#c2a358',
+            backgroundColor: gradient,
+            borderWidth: 3,
+            pointBackgroundColor: '#fff',
+            pointBorderColor: '#c2a358',
+            pointRadius: 5,
+            pointHoverRadius: 7,
+            fill: true,
+            tension: 0.4
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: 'rgba(0, 0, 0, 0.8)',
+              padding: 12,
+              titleFont: { size: 14, family: "'Inter', sans-serif" },
+              bodyFont: { size: 14, family: "'Inter', sans-serif" },
+              callbacks: {
+                label: function(context) {
+                  return 'Doanh thu: ' + new Intl.NumberFormat('vi-VN').format(context.parsed.y) + ' VNĐ';
+                }
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false } },
+            y: {
+              beginAtZero: true,
+              border: { dash: [4, 4] },
+              grid: { color: '#f0f0f0' },
+              ticks: {
+                callback: function(value) {
+                  if (value >= 1000000) return (value / 1000000) + ' Tr';
+                  return new Intl.NumberFormat('vi-VN').format(value);
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    async function updateBookingStatus(id, status) {
+      try {
+        const formData = new FormData();
+        formData.append('id', id);
+        formData.append('status', status);
+        const response = await fetch('/api/manager/booking/update', {
+          method: 'POST',
+          body: formData
+        });
+        const result = await response.json();
+        if (result.status === 'success') {
+          const selectElement = document.getElementById('booking-status-' + id);
+          if (status === 'Đã xác nhận') selectElement.style.color = '#28a745';
+          else if (status === 'Đã hủy') selectElement.style.color = '#dc3545';
+          else selectElement.style.color = '#f39c12';
+          alert('Cập nhật trạng thái lịch hẹn thành công!');
+        } else {
+          alert('Có lỗi xảy ra: ' + (result.message || 'Lỗi hệ thống'));
+        }
+      } catch(e) {
+        alert('Lỗi kết nối máy chủ');
+      }
+    }
+
+    function openTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      event.currentTarget.classList.add('active');
+    }
+
+    function openViewProfileModal(fullname, phone, start, address, dob, avatar, position, email, rating) {
+      document.getElementById('view-fullname').textContent = fullname;
+      document.getElementById('view-phone').textContent = phone || 'Chưa cập nhật';
+      document.getElementById('view-start').textContent = start || 'Chưa cập nhật';
+      document.getElementById('view-address').textContent = address || 'Chưa cập nhật';
+      document.getElementById('view-dob').textContent = dob || 'Chưa cập nhật';
+      document.getElementById('view-position').textContent = position || 'Chưa cập nhật chức vụ';
+      document.getElementById('view-email').textContent = email || 'Chưa cập nhật email';
+      
+      let ratingStr = 'Chưa đánh giá';
+      if (rating) {
+        ratingStr = '';
+        for(let i=0; i<parseInt(rating); i++) ratingStr += '⭐';
+      }
+      document.getElementById('view-rating').textContent = ratingStr;
+
+      const avatarImg = document.getElementById('view-avatar');
+      const avatarPlaceholder = document.getElementById('view-avatar-placeholder');
+      if (avatar) {
+        avatarImg.src = avatar;
+        avatarImg.style.display = 'block';
+        avatarPlaceholder.style.display = 'none';
+      } else {
+        avatarImg.style.display = 'none';
+        avatarPlaceholder.style.display = 'flex';
+      }
+
+      document.getElementById('view-profile-modal').style.display = 'flex';
+    }
+
+    function closeViewProfileModal() {
+      document.getElementById('view-profile-modal').style.display = 'none';
+    }
+
+    function openEditModal(username, fullname, phone, start, address, dob, avatar, position, email, rating) {
+      document.getElementById('edit-username').value = username;
+      document.getElementById('edit-fullname').value = fullname;
+      document.getElementById('edit-phone').value = phone;
+      document.getElementById('edit-start').value = start;
+      document.getElementById('edit-address').value = address;
+      document.getElementById('edit-dob').value = dob;
+      document.getElementById('edit-avatar').value = avatar;
+      document.getElementById('current-avatar-hint').textContent = avatar ? 'Đã có ảnh: ' + avatar : 'Chưa có ảnh';
+      document.getElementById('edit-avatar-file').value = '';
+      document.getElementById('edit-position').value = position;
+      document.getElementById('edit-email').value = email;
+      document.getElementById('edit-rating').value = rating;
+      
+      document.getElementById('edit-modal').style.display = 'flex';
+    }
+
+    function closeEditModal() {
+      document.getElementById('edit-modal').style.display = 'none';
+    }
+
+    function saveEmployee() {
+      const username = document.getElementById('edit-username').value;
+      const phone = document.getElementById('edit-phone').value;
+      const start = document.getElementById('edit-start').value;
+      const address = document.getElementById('edit-address').value;
+      const dob = document.getElementById('edit-dob').value;
+      const avatar = document.getElementById('edit-avatar').value;
+      const position = document.getElementById('edit-position').value;
+      const email = document.getElementById('edit-email').value;
+      const rating = document.getElementById('edit-rating').value;
+      const fileInput = document.getElementById('edit-avatar-file');
+      
+      const formData = new FormData();
+      formData.append('username', username);
+      formData.append('phone', phone);
+      formData.append('start_date', start);
+      formData.append('address', address);
+      formData.append('dob', dob);
+      formData.append('avatar', avatar);
+      formData.append('position', position);
+      formData.append('email', email);
+      formData.append('rating', rating);
+      
+      if (fileInput.files.length > 0) {
+        formData.append('avatar_file', fileInput.files[0]);
+      }
+
+      fetch('/api/manager/employee/update', {
+        method: 'POST',
+        body: formData
+      })
+      .then(res => res.json())
+      .then(data => {
+        if(data.status === 'success') {
+          alert('Cập nhật thông tin nhân viên thành công!');
+          window.location.reload();
+        } else {
+          alert('Có lỗi xảy ra: ' + data.message);
+        }
+      })
+      .catch(err => {
+        console.error(err);
+        alert('Lỗi kết nối máy chủ!');
+      });
+    }
+  </script>
+</body>
+</html>

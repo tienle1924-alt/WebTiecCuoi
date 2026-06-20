@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đặt lịch cưới - CHP</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/static/styles.css">
+  <style>
+    .page-header {
+      margin: 40px 0;
+      text-align: center;
+    }
+    .divider-text {
+      display: flex;
+      align-items: center;
+      text-align: center;
+      color: var(--primary-gold);
+      font-size: 24px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .divider-text::before,
+    .divider-text::after {
+      content: '';
+      flex: 1;
+      border-bottom: 2px solid var(--primary-gold);
+    }
+    .divider-text:not(:empty)::before {
+      margin-right: .5em;
+    }
+    .divider-text:not(:empty)::after {
+      margin-left: .5em;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Main Header -->
+  <header class="main-header">
+    <div class="container">
+            <div class="logo">
+        <a href="{{ url_for('index') }}" style="display: flex; flex-direction: column; align-items: center; gap: 5px; line-height: 1; text-decoration: none; color: inherit;">
+          <span style="font-family: serif; font-size: 36px; font-weight: 700; letter-spacing: 2px; color: var(--primary-gold);">CHP</span>
+          <span style="font-size: 11px; font-weight: 500; letter-spacing: 1.5px; color: #ccc; text-transform: uppercase; font-family: 'Inter', sans-serif;">KHỞI NGUYÊN CỦA SỰ TRỌN VẸN</span>
+        </a>
+      </div>
+      
+      <div class="user-actions">
+        {% if session.get('user_name') %}
+          <div>
+            <span style="font-weight: 600; color: var(--primary-gold);">Chào mừng, {{ session.get('user_name') }}</span>
+          </div>
+          <a href="{{ url_for('logout') }}">
+            <div>
+              <i class="fa-solid fa-right-from-bracket"></i>
+              <span>Đăng xuất</span>
+            </div>
+          </a>
+        {% else %}
+          <a href="{{ url_for('login') }}">
+            <div>
+              <i class="fa-regular fa-user"></i>
+              <span>Đăng nhập</span>
+            </div>
+          </a>
+        {% endif %}
+        <a href="{{ url_for('cart_page') }}" style="text-decoration: none; color: inherit;">
+          <div>
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span>Giỏ hàng</span>
+            <span id="cart-count-badge" style="background: red; color: white; border-radius: 50%; padding: 2px 6px; font-size: 10px; margin-left: -5px; margin-top: -10px;">{{ cart_count }}</span>
+          </div>
+        </a>
+        <div>
+          <i class="fa-solid fa-location-dot"></i>
+          <span>Hồ Chí Minh</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Categories Nav -->
+  <nav class="categories-nav">
+    <div class="container">
+      <ul class="categories-list">
+        <li onclick="window.location.href='{{ url_for('restaurants_page') }}'"><i class="fa-solid fa-building"></i>Địa điểm<br>(Nhà hàng)</li>
+        <li onclick="window.location.href='{{ url_for('dresses_suits_page') }}'"><i class="fa-solid fa-person-dress"></i>Váy & Vét<br>Cưới</li>
+        <li onclick="window.location.href='{{ url_for('decor_page') }}'"><i class="fa-solid fa-fan"></i>Trang trí</li>
+        <li onclick="window.location.href='{{ url_for('media_page') }}'"><i class="fa-solid fa-camera"></i>Chụp ảnh /<br>Quay phim</li>
+        <li onclick="window.location.href='{{ url_for('rituals_page') }}'"><i class="fa-regular fa-gem"></i>Nghi thức lễ</li>
+        <li onclick="window.location.href='{{ url_for('personnel_page') }}'"><i class="fa-solid fa-microphone"></i>Nhân sự<br>sân khấu</li>
+        <li onclick="window.location.href='{{ url_for('handbook_page') }}'"><i class="fa-solid fa-book"></i>Cẩm nang<br>Cưới</li>
+        <li onclick="window.location.href='{{ url_for('invitations_page') }}'"><i class="fa-regular fa-envelope"></i>Thiệp<br>cưới</li>
+        <li onclick="window.location.href='{{ url_for('food_page') }}'"><i class="fa-solid fa-utensils"></i>Đồ ăn</li>
+        <li onclick="window.location.href='{{ url_for('booking') }}'"><i class="fa-solid fa-calendar-check"></i>Đặt lịch<br>cưới</li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content" style="min-height: 60vh; padding-bottom: 60px; background-color: #f9f9f9;">
+    <div class="container">
+      <div class="page-header">
+        <h2 style="font-family: 'Great Vibes', cursive; font-size: 48px; color: var(--primary-gold); margin-bottom: 10px;">Đặt Lịch Cưới</h2>
+        <div class="divider-text">
+          <i class="fa-solid fa-calendar-check"></i>
+        </div>
+        <p style="margin-top: 20px; color: #666;">Để lại thông tin và chúng tôi sẽ liên hệ để tư vấn một cách trọn vẹn nhất cho ngày vui của bạn.</p>
+      </div>
+
+      <div style="max-width: 600px; margin: 0 auto; background: #fff; padding: 40px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div style="padding: 15px; margin-bottom: 20px; border-radius: 5px; text-align: center; {% if category == 'success' %}background: #d4edda; color: #155724;{% else %}background: #f8d7da; color: #721c24;{% endif %}">
+                {{ message }}
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('booking') }}" method="POST">
+          <div class="form-group" style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Họ và Tên (*)</label>
+            <input type="text" name="customer_name" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px;">
+          </div>
+          <div class="form-group" style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Số điện thoại (*)</label>
+            <input type="tel" name="phone" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px;">
+          </div>
+          <div class="form-group" style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Ngày dự kiến tổ chức (*)</label>
+            <input type="date" name="wedding_date" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px;">
+          </div>
+          <div class="form-group" style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Số lượng khách dự kiến (*)</label>
+            <input type="number" name="guest_count" placeholder="VD: 300" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px;">
+          </div>
+          <div class="form-group" style="margin-bottom: 30px;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Yêu cầu thêm (Nếu có)</label>
+            <textarea name="note" rows="4" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px;"></textarea>
+          </div>
+          <button type="submit" class="btn-primary" style="width: 100%; padding: 15px; font-size: 16px; border: none; cursor: pointer; border-radius: 4px;">Lưu</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>

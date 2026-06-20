@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Thanh Toán - Cưới Hạnh Phúc</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body { background: #f5f6fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #333; }
+    .container { max-width: 900px; margin: 40px auto; display: flex; gap: 30px; }
+    .checkout-form { flex: 2; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+    .checkout-summary { flex: 1; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); height: fit-content; text-align: center; }
+    
+    h2 { color: var(--primary-gold, #c2a358); margin-bottom: 25px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+    
+    .form-group { margin-bottom: 20px; text-align: left; }
+    .form-group label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px; }
+    .form-group input { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+    
+    .qr-container { margin: 20px 0; padding: 20px; background: #fdfdfd; border: 1px dashed #ccc; border-radius: 8px; }
+    .qr-container img { width: 150px; height: 150px; }
+    
+    .btn-complete { width: 100%; padding: 15px; background: var(--primary-gold, #c2a358); color: white; border: none; border-radius: 4px; font-size: 16px; font-weight: bold; cursor: pointer; text-transform: uppercase; margin-top: 10px; }
+    .btn-complete:hover { background: #b0924e; }
+    
+    /* Success Modal */
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 2000; justify-content: center; align-items: center; }
+    .success-modal { background: #fff; width: 400px; border-radius: 12px; padding: 40px 30px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.2); animation: popIn 0.3s ease-out; }
+    @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .success-modal i { font-size: 60px; color: #4caf50; margin-bottom: 20px; }
+    .success-modal h3 { margin-bottom: 10px; color: #333; font-size: 22px; border: none; }
+    .success-modal p { color: #666; margin-bottom: 25px; line-height: 1.5; }
+    .btn-back-home { display: inline-block; padding: 10px 25px; background: #333; color: #fff; text-decoration: none; border-radius: 4px; font-weight: 600; }
+    .btn-back-home:hover { background: #000; }
+  </style>
+</head>
+<body>
+  {% include 'header.html' ignore missing %}
+  
+  <div class="container">
+    <div class="checkout-form">
+      <h2><i class="fa-solid fa-address-card"></i> Thông tin khách hàng</h2>
+      <div class="form-group">
+        <label>Họ và Tên (*)</label>
+        <input type="text" id="cust-name" value="{{ session.get('user_name', '') }}" placeholder="Nhập họ tên...">
+      </div>
+      <div class="form-group">
+        <label>Số điện thoại (*)</label>
+        <input type="text" id="cust-phone" placeholder="Nhập số điện thoại...">
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="cust-email" placeholder="Nhập email...">
+      </div>
+    </div>
+    
+    <div class="checkout-summary">
+      <h2>Thanh Toán</h2>
+      <p style="font-size: 16px; color: #555;">Tổng thanh toán</p>
+      <div style="font-size: 24px; color: red; font-weight: bold; margin: 10px 0;">{{ total_price }}</div>
+      
+      <div class="qr-container">
+        <p style="font-size: 14px; margin-bottom: 10px; color: #666;">Quét mã QR để thanh toán (Mô phỏng)</p>
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=PAY_{{ raw_total }}" alt="QR Code">
+        <p style="margin-top: 10px; font-weight: 600; font-size: 14px;">Ngân hàng ABC - 1234567890</p>
+      </div>
+      
+      <button class="btn-complete" onclick="submitCheckout()">Hoàn tất thanh toán</button>
+    </div>
+  </div>
+
+  <div id="success-modal" class="modal-overlay">
+    <div class="success-modal">
+      <i class="fa-solid fa-circle-check"></i>
+      <h3>Thanh toán thành công!</h3>
+      <p>Cảm ơn bạn đã tin tưởng dịch vụ của Thế Giới Tiệc Cưới. Hóa đơn của bạn đã được ghi nhận vào hệ thống.</p>
+      <a href="{{ url_for('index') }}" class="btn-back-home">Về trang chủ</a>
+    </div>
+  </div>
+
+  <script>
+    function submitCheckout() {
+      const name = document.getElementById('cust-name').value.trim();
+      const phone = document.getElementById('cust-phone').value.trim();
+      const email = document.getElementById('cust-email').value.trim();
+      
+      if (!name || !phone) {
+        alert("Vui lòng nhập Họ tên và Số điện thoại!");
+        return;
+      }
+      
+      fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullname: name,
+          phone: phone,
+          email: email
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === 'success') {
+          // Hiện modal thành công
+          document.getElementById('success-modal').style.display = 'flex';
+          
+          // Cập nhật giỏ hàng trên header
+          const badge = document.getElementById('cart-count-badge');
+          if (badge) badge.innerText = '0';
+        } else {
+          alert('Có lỗi xảy ra: ' + data.message);
+        }
+      })
+      .catch(err => {
+        console.error(err);
+        alert('Không thể kết nối đến máy chủ!');
+      });
+    }
+  </script>
+</body>
+</html>

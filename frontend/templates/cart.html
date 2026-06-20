@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Giỏ Hàng - CHP</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/static/styles.css">
+  <style>
+    body { background-color: #f4f6f9; }
+    .cart-container {
+      max-width: 1000px;
+      margin: 60px auto;
+      padding: 30px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    }
+    .cart-header {
+      font-size: 28px;
+      color: var(--primary-gold);
+      margin-bottom: 30px;
+      border-bottom: 2px solid #eee;
+      padding-bottom: 15px;
+      font-family: serif;
+    }
+    .cart-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 30px;
+    }
+    .cart-table th, .cart-table td {
+      padding: 15px;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+    }
+    .cart-table th {
+      font-weight: 600;
+      color: #555;
+      background: #fafafa;
+    }
+    .cart-table td {
+      vertical-align: middle;
+    }
+    .item-name {
+      font-weight: 600;
+      color: #1a237e;
+      font-size: 16px;
+    }
+    .item-category {
+      font-size: 13px;
+      color: #888;
+      margin-top: 5px;
+    }
+    .cart-summary {
+      text-align: right;
+      font-size: 20px;
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 2px solid #eee;
+    }
+    .cart-total {
+      font-size: 28px;
+      font-weight: 700;
+      color: red;
+      margin-left: 15px;
+    }
+    .checkout-btn {
+      display: inline-block;
+      margin-top: 20px;
+      background: var(--primary-gold);
+      color: #fff;
+      padding: 15px 40px;
+      font-size: 18px;
+      font-weight: 700;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: var(--transition);
+      cursor: pointer;
+      border: none;
+    }
+    .checkout-btn:hover {
+      background: #a68252;
+    }
+    .empty-cart {
+      text-align: center;
+      padding: 60px 0;
+      color: #888;
+    }
+    .empty-cart i {
+      font-size: 60px;
+      color: #ddd;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Main Header -->
+  <header class="main-header">
+    <div class="container">
+            <div class="logo">
+        <a href="{{ url_for('index') }}" style="display: flex; flex-direction: column; align-items: center; gap: 5px; line-height: 1; text-decoration: none; color: inherit;">
+          <span style="font-family: serif; font-size: 36px; font-weight: 700; letter-spacing: 2px; color: var(--primary-gold);">CHP</span>
+          <span style="font-size: 11px; font-weight: 500; letter-spacing: 1.5px; color: #ccc; text-transform: uppercase; font-family: 'Inter', sans-serif;">KHỞI NGUYÊN CỦA SỰ TRỌN VẸN</span>
+        </a>
+      </div>
+
+      <div class="user-actions">
+        {% if session.get('user_name') %}
+          <div>
+            <span style="font-weight: 600; color: var(--primary-gold);">Chào mừng, {{ session.get('user_name') }}</span>
+          </div>
+          <a href="{{ url_for('logout') }}" style="text-decoration: none; color: inherit;">
+            <div>
+              <i class="fa-solid fa-right-from-bracket"></i>
+              <span>Đăng xuất</span>
+            </div>
+          </a>
+        {% else %}
+          <a href="{{ url_for('login') }}" style="text-decoration: none; color: inherit;">
+            <div>
+              <i class="fa-regular fa-user"></i>
+              <span>Đăng nhập</span>
+            </div>
+          </a>
+        {% endif %}
+        <a href="{{ url_for('cart_page') }}" style="text-decoration: none; color: inherit;">
+          <div>
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span>Giỏ hàng</span>
+            <span id="cart-count-badge" style="background: red; color: white; border-radius: 50%; padding: 2px 6px; font-size: 10px; margin-left: -5px; margin-top: -10px;">{{ cart_count }}</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="cart-container">
+      <h1 class="cart-header"><i class="fa-solid fa-file-invoice-dollar"></i> Hóa Đơn Tạm Tính</h1>
+      
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div style="padding: 15px; margin-bottom: 20px; border-radius: 5px; text-align: center; {% if category == 'success' %}background: #d4edda; color: #155724;{% else %}background: #f8d7da; color: #721c24;{% endif %}">
+              {{ message }}
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+      
+      {% if cart_items %}
+        <table class="cart-table">
+          <thead>
+            <tr>
+              <th>Dịch vụ / Sản phẩm</th>
+              <th>Đơn giá</th>
+              <th style="text-align: center;">Số lượng</th>
+              <th>Thành tiền</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in cart_items %}
+            <tr>
+              <td>
+                <div class="item-name">{{ item.name }}</div>
+                <div class="item-category">{{ item.category }}</div>
+                {% if item.details and item.details.wedding_date %}
+                <div style="font-size: 13px; color: #555; margin-top: 4px;"><i class="fa-regular fa-calendar"></i> Ngày tổ chức: {{ item.details.wedding_date }}</div>
+                {% endif %}
+              </td>
+              <td>{{ item.original_price_str }}</td>
+              <td style="font-weight: 600; text-align: center;">{{ item.quantity }}</td>
+              <td style="color: red; font-weight: 600;">
+                {{ "{:,.0f}".format(item.price * item.quantity).replace(',', '.') }} VNĐ
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        
+        <div class="cart-summary">
+          Tổng cộng: <span class="cart-total">{{ total_price }}</span>
+          <br>
+          <a href="{{ url_for('cart_to_review') }}" class="checkout-btn">Gửi tới nhân viên xét duyệt <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+      {% elif pending_order %}
+        {% if pending_order.status == 'cancelled' %}
+          <div style="background: #fff; border: 1px solid #f5c6cb; border-radius: 8px; margin-bottom: 30px; padding: 40px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+            <i class="fa-solid fa-circle-xmark" style="font-size: 64px; color: #dc3545; margin-bottom: 20px;"></i>
+            <h2 style="color: #dc3545; margin-bottom: 15px;">Gói cưới của bạn đã bị hủy</h2>
+            <p style="font-size: 16px; color: #555; line-height: 1.6;">Vui lòng chờ máy nhân viên sẽ gọi cho bạn và tư vấn.</p>
+            <a href="{{ url_for('index') }}" class="checkout-btn" style="display: inline-block; margin-top: 20px; background: #6c757d;">Về Trang Chủ</a>
+          </div>
+        {% elif pending_order.status == 'approved' %}
+          <div style="background: #fff; border: 1px solid #c3e6cb; border-radius: 8px; margin-bottom: 30px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+            <div style="background: #d4edda; padding: 20px; text-align: center; border-bottom: 1px solid #c3e6cb;">
+              <h2 style="color: #155724; margin: 0;"><i class="fa-solid fa-circle-check"></i> Gói cưới đã được chấp thuận</h2>
+            </div>
+            
+            <div style="padding: 30px;">
+              <div style="margin-bottom: 30px; border-bottom: 1px solid #eee; padding-bottom: 20px;">
+                <h3 style="margin-top: 0; color: #333;"><i class="fa-solid fa-file-invoice"></i> Thông tin gói cưới</h3>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px; color: #555;">
+                  <span><strong>Mã đơn:</strong> {{ pending_order.order_code }}</span>
+                  <span><strong>Tổng tiền:</strong> <span style="color: red; font-weight: bold; font-size: 18px;">{{ pending_order.total_price }}</span></span>
+                </div>
+              </div>
+
+              <div id="payment-section" style="text-align: center;">
+                <p style="font-size: 16px; margin-bottom: 20px; color: #555;">Vui lòng thanh toán để hoàn tất đặt lịch.</p>
+                <button class="checkout-btn" onclick="document.getElementById('payment-form').style.display='block'; this.style.display='none';"><i class="fa-solid fa-credit-card"></i> Thanh toán ngay</button>
+              </div>
+
+              <div id="payment-form" style="display: none; background: #f9f9f9; padding: 25px; border-radius: 8px; border: 1px solid #eee; margin-top: 20px;">
+                <h3 style="text-align: center; margin-top: 0; margin-bottom: 20px; color: #333;"><i class="fa-solid fa-qrcode"></i> Quét mã thanh toán</h3>
+                <div style="text-align: center; margin-bottom: 25px;">
+                  <div style="width: 200px; height: 200px; margin: 0 auto; display: flex; align-items: center; justify-content: center;">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=TiecCuoi_Payment_{{ pending_order.order_code }}" alt="QR Code Thanh Toán" style="max-width: 100%; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+                  </div>
+                  <p style="margin-top: 15px; font-weight: bold; color: #c2a358;">Số tiền: {{ pending_order.total_price }}</p>
+                </div>
+                
+                <h4 style="margin-bottom: 15px; color: #333;">Thông tin xác nhận</h4>
+                <div style="margin-bottom: 15px;">
+                  <label style="display: block; font-weight: 600; margin-bottom: 5px;">Họ và tên</label>
+                  <input type="text" id="pay-name" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;" placeholder="Nhập họ tên...">
+                </div>
+                <div style="margin-bottom: 15px;">
+                  <label style="display: block; font-weight: 600; margin-bottom: 5px;">Số điện thoại</label>
+                  <input type="text" id="pay-phone" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;" placeholder="Nhập số điện thoại...">
+                </div>
+                <div style="margin-bottom: 25px;">
+                  <label style="display: block; font-weight: 600; margin-bottom: 5px;">Email</label>
+                  <input type="email" id="pay-email" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;" placeholder="Nhập email...">
+                </div>
+                
+                <button class="checkout-btn" style="width: 100%; background: #28a745;" onclick="completePayment()"><i class="fa-solid fa-check-double"></i> Hoàn tất thanh toán</button>
+              </div>
+            </div>
+          </div>
+          
+          <script>
+            function completePayment() {
+              const name = document.getElementById('pay-name').value;
+              const phone = document.getElementById('pay-phone').value;
+              const email = document.getElementById('pay-email').value;
+              
+              if(!name || !phone || !email) {
+                alert('Vui lòng điền đầy đủ thông tin xác nhận!');
+                return;
+              }
+              
+              fetch('/api/checkout_pending', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, phone, email })
+              })
+              .then(res => res.json())
+              .then(data => {
+                if(data.status === 'success') {
+                  const overlay = document.createElement('div');
+                  overlay.style.position = 'fixed';
+                  overlay.style.top = '0';
+                  overlay.style.left = '0';
+                  overlay.style.width = '100vw';
+                  overlay.style.height = '100vh';
+                  overlay.style.background = 'rgba(0,0,0,0.5)';
+                  overlay.style.zIndex = '9998';
+                  document.body.appendChild(overlay);
+
+                  const toast = document.createElement('div');
+                  toast.innerHTML = '<i class="fa-solid fa-check-circle" style="font-size:40px; margin-bottom:15px; color:#28a745;"></i><br>Thanh toán thành công!<br><span style="font-size:16px; font-weight:normal; color:#666; margin-top:10px; display:inline-block;">Hóa đơn đã được gửi tới Quản lý</span>';
+                  toast.style.position = 'fixed';
+                  toast.style.top = '50%';
+                  toast.style.left = '50%';
+                  toast.style.transform = 'translate(-50%, -50%)';
+                  toast.style.background = '#fff';
+                  toast.style.color = '#333';
+                  toast.style.padding = '30px 40px';
+                  toast.style.borderRadius = '12px';
+                  toast.style.zIndex = '9999';
+                  toast.style.boxShadow = '0 10px 30px rgba(0,0,0,0.2)';
+                  toast.style.fontSize = '22px';
+                  toast.style.fontWeight = 'bold';
+                  toast.style.textAlign = 'center';
+                  document.body.appendChild(toast);
+                  
+                  setTimeout(() => {
+                    window.location.href = '/cart';
+                  }, 2000);
+                } else {
+                  alert(data.message || 'Có lỗi xảy ra.');
+                }
+              });
+            }
+          </script>
+        {% else %}
+          <div style="background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; margin-bottom: 30px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+            <div style="background: #f8f9fa; padding: 15px 20px; border-bottom: 1px solid #e0e0e0; display: flex; justify-content: space-between; align-items: center;">
+              <h3 style="margin: 0; color: #333; font-size: 18px;"><i class="fa-solid fa-clock-rotate-left"></i> Yêu cầu đang chờ xử lý</h3>
+              <span style="background: #fff3cd; color: #856404; padding: 6px 12px; border-radius: 20px; font-size: 14px; font-weight: 600; border: 1px solid #ffeeba;">Đang chờ duyệt</span>
+            </div>
+            <div style="padding: 15px 20px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; color: #666; font-size: 14px;">
+              <span><strong>Mã đơn:</strong> {{ pending_order.order_code }}</span>
+              <span><strong>Ngày gửi:</strong> {{ pending_order.date }}</span>
+            </div>
+            <table class="cart-table" style="margin-bottom: 0; border: none; border-radius: 0; box-shadow: none;">
+              <thead>
+                <tr style="background: #fff;">
+                  <th style="padding: 12px 20px;">Dịch vụ / Sản phẩm</th>
+                  <th style="padding: 12px 20px;">Đơn giá</th>
+                  <th style="padding: 12px 20px; text-align: center;">Số lượng</th>
+                  <th style="padding: 12px 20px;">Thành tiền</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in pending_order.get('items', []) %}
+                <tr>
+                  <td style="padding: 15px 20px;">
+                    <div class="item-name" style="font-size: 15px;">{{ item.name }}</div>
+                    <div class="item-category" style="font-size: 12px;">{{ item.category }}</div>
+                    {% if item.details and item.details.wedding_date %}
+                    <div style="font-size: 13px; color: #555; margin-top: 4px;"><i class="fa-regular fa-calendar"></i> Ngày tổ chức: {{ item.details.wedding_date }}</div>
+                    {% endif %}
+                  </td>
+                  <td style="padding: 15px 20px;">{{ item.original_price_str }}</td>
+                  <td style="padding: 15px 20px; font-weight: 600; text-align: center;">{{ item.quantity }}</td>
+                  <td style="padding: 15px 20px; color: red; font-weight: 600;">
+                    {{ "{:,.0f}".format(item.price * item.quantity).replace(',', '.') }} VNĐ
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+            <div style="padding: 20px; text-align: right; background: #fafafa; border-top: 1px solid #eee;">
+              <strong style="font-size: 16px;">Tổng cộng: <span style="color: red; font-size: 20px; margin-left: 10px;">{{ pending_order.total_price }}</span></strong>
+            </div>
+          </div>
+          <div style="text-align: center; margin-top: 20px;">
+            <a href="{{ url_for('index') }}" class="checkout-btn" style="display: inline-block;">Về Trang Chủ</a>
+          </div>
+        {% endif %}
+      {% else %}
+        <div class="empty-cart">
+          <i class="fa-solid fa-cart-plus"></i>
+          <h2>Giỏ hàng của bạn đang trống</h2>
+          <p>Hãy khám phá các dịch vụ của CHP và thêm vào giỏ hàng nhé!</p>
+          <a href="{{ url_for('index') }}" class="checkout-btn" style="display: inline-block; margin-top: 20px;">Về Trang Chủ</a>
+        </div>
+      {% endif %}
+    </div>
+  </main>
+
+</body>
+</html>

@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard - Thế Giới Tiệc Cưới</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/static/styles.css">
+  <style>
+    body { background-color: #f4f6f9; }
+    .admin-header {
+      background-color: var(--dark-bg);
+      color: #fff;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .admin-header h1 {
+      font-size: 20px;
+      margin: 0;
+      color: var(--primary-gold);
+    }
+    .logout-btn {
+      color: #fff;
+      text-decoration: none;
+      font-size: 14px;
+      background: #dc3545;
+      padding: 5px 15px;
+      border-radius: 4px;
+    }
+    .admin-nav {
+      background-color: var(--primary-gold);
+      padding: 15px 0;
+    }
+    .admin-nav ul {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .admin-nav li {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-dark);
+      text-align: center;
+    }
+    .admin-nav li i {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+    .admin-nav li:hover {
+      color: #fff;
+    }
+    .admin-content {
+      padding: 20px;
+      max-width: 100%;
+      margin: 0;
+    }
+    .section-placeholder {
+      text-align: center;
+      color: #888;
+    }
+    .form-section {
+      display: none;
+      background: #fff;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+    .form-section.active {
+      display: block;
+    }
+    .form-section h2 {
+      margin-top: 0;
+      color: var(--primary-gold);
+      margin-bottom: 30px;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 15px;
+      font-size: 28px;
+    }
+    .form-row {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    .form-group {
+      flex: 1;
+      margin-bottom: 20px;
+    }
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 10px;
+      font-size: 18px;
+    }
+    .input-wrapper {
+      position: relative;
+    }
+    .input-wrapper input, .form-group input, .form-group textarea, .form-group select {
+      width: 100%;
+      padding: 15px 20px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 16px;
+      font-family: inherit;
+    }
+    .input-wrapper span.unit {
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #888;
+      font-size: 14px;
+      pointer-events: none;
+    }
+    .btn-submit {
+      background-color: var(--primary-gold);
+      color: #fff;
+      border: none;
+      padding: 15px 30px;
+      font-size: 18px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-submit:hover {
+      background-color: #a68252;
+    }
+    .flash-messages {
+      margin-bottom: 20px;
+    }
+    .flash-message {
+      padding: 15px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+      background: #e6f4ea;
+      color: #1e8e3e;
+    }
+    .restaurant-list {
+      margin-top: 40px;
+    }
+    .restaurant-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 20px;
+    }
+    .dress-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin-top: 20px;
+    }
+    .restaurant-card {
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      overflow: hidden;
+      border: 1px solid #eee;
+    }
+    .restaurant-card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+    }
+    .dress-grid .restaurant-card img {
+      height: 300px; /* Làm cho thẻ trông dọc hơn */
+    }
+    .restaurant-card-content {
+      padding: 15px;
+      text-align: left;
+    }
+    .restaurant-card h3 {
+      margin: 0 0 10px 0;
+      color: var(--primary-gold);
+      font-size: 16px;
+    }
+    .restaurant-card p {
+      margin: 5px 0;
+      font-size: 13px;
+      color: #555;
+    }
+
+    /* Sub Tabs cho Váy & Vét */
+    .sub-tabs {
+      display: flex;
+      border-bottom: 2px solid #eee;
+      margin-bottom: 20px;
+    }
+    .sub-tab {
+      flex: 1;
+      text-align: center;
+      padding: 15px;
+      cursor: pointer;
+      font-weight: bold;
+      color: #888;
+      border-bottom: 3px solid transparent;
+      transition: 0.3s;
+    }
+    .sub-tab.active {
+      color: var(--primary-gold);
+      border-bottom: 3px solid var(--primary-gold);
+    }
+    .sub-section {
+      display: none;
+    }
+    .sub-section.active {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="admin-header">
+    <h1><i class="fa-solid fa-shield-halved"></i> Admin Dashboard</h1>
+    <a href="{{ url_for('index') }}" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Đăng xuất</a>
+  </div>
+
+  <nav class="admin-nav">
+    <ul>
+      <li id="nav-restaurant" onclick="showSection('restaurant-form')"><i class="fa-solid fa-building"></i>Địa điểm<br>(Nhà hàng)</li>
+      <li id="nav-dress" onclick="showSection('dress-suit-form')"><i class="fa-solid fa-person-dress"></i>Váy & Vét<br>Cưới</li>
+      <li id="nav-decor" onclick="showSection('decor-form')"><i class="fa-solid fa-fan"></i>Trang trí</li>
+      <li id="nav-media" onclick="showSection('media-form')"><i class="fa-solid fa-camera"></i>Chụp ảnh /<br>Quay phim</li>
+      <li id="nav-ritual" onclick="showSection('ritual-form')"><i class="fa-regular fa-gem"></i>Nghi thức lễ</li>
+      <li id="nav-personnel" onclick="showSection('personnel-form')"><i class="fa-solid fa-microphone"></i>Nhân sự<br>sân khấu</li>
+      <li id="nav-handbook" onclick="showSection('handbook-form')"><i class="fa-solid fa-book"></i>Cẩm nang<br>Cưới</li>
+      <li id="nav-invitation" onclick="showSection('invitation-form')"><i class="fa-regular fa-envelope"></i>Thiệp<br>cưới</li>
+      <li id="nav-food" onclick="showSection('food-form')"><i class="fa-solid fa-utensils"></i>Đồ ăn</li>
+    </ul>
+  </nav>
+
+  <div class="admin-content">
+    <div class="flash-messages">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="flash-message" style="{% if category == 'error' %}background: #f8d7da; color: #721c24;{% endif %}">
+              {{ message }}
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+    </div>
+
+    <!-- Nội dung rỗng mặc định -->
+    <div id="placeholder" class="form-section active section-placeholder">
+      <h2>Khu vực Quản trị</h2>
+      <p>Chọn một chức năng trên thanh menu để bắt đầu quản lý.</p>
+    </div>
+
+    <!-- Form Địa điểm (Nhà hàng) -->
+    <div id="restaurant-form" class="form-section">
+      <h2><i class="fa-solid fa-building"></i> Thêm Nhà Hàng / Địa Điểm Mới</h2>
+      <form action="{{ url_for('add_restaurant') }}" method="POST" enctype="multipart/form-data">
+        
+        <div class="form-group">
+          <label>Tải ảnh nhà hàng lên (từ máy tính)</label>
+          <input type="file" name="image" accept="image/*" required style="padding: 10px; border: 1px dashed #ccc; width: 100%;">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Tên nhà hàng</label>
+            <div class="input-wrapper">
+              <input type="text" name="name" placeholder="Nhập tên nhà hàng" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Địa chỉ</label>
+            <div class="input-wrapper">
+              <input type="text" name="address" placeholder="Nhập địa chỉ nhà hàng" required>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Sức chứa</label>
+            <div class="input-wrapper">
+              <input type="number" name="capacity" placeholder="Ví dụ: 50" required>
+              <span class="unit">/ bàn</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Diện tích</label>
+            <div class="input-wrapper">
+              <input type="number" name="area" placeholder="Ví dụ: 1000" required>
+              <span class="unit">/ m2</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Giá (từ)</label>
+            <div class="input-wrapper">
+              <input type="text" name="price" id="price-input" placeholder="Ví dụ: 5.000.000" required>
+              <span class="unit">/ VNĐ</span>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit">Lưu Nhà Hàng</button>
+      </form>
+
+      <!-- Danh sách nhà hàng -->
+      <div class="restaurant-list">
+        <h3 style="text-align: left; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;">Danh sách nhà hàng đã thêm</h3>
+        
+        {% if restaurants %}
+        <div class="restaurant-grid">
+          {% for r in restaurants %}
+          <div class="restaurant-card">
+            <img src="{{ url_for('static', filename='uploads/' + r.image) }}" alt="Nhà hàng">
+            <div class="restaurant-card-content">
+              <h3>{{ r.name }}</h3>
+              <p><strong><i class="fa-solid fa-location-dot"></i> Địa chỉ:</strong> {{ r.address }}</p>
+              <p><strong><i class="fa-solid fa-users"></i> Sức chứa:</strong> {{ r.capacity }} / bàn</p>
+              <p><strong><i class="fa-solid fa-ruler-combined"></i> Diện tích:</strong> {{ r.area }} / m2</p>
+              <p><strong><i class="fa-solid fa-tag"></i> Giá (từ):</strong> <span style="color: red; font-weight: bold;">{{ r.price }} / VNĐ</span></p>
+              
+              <form action="{{ url_for('delete_restaurant', index=loop.index0) }}" method="POST" style="margin-top: 15px;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa nhà hàng này?');">
+                <button type="submit" style="background-color: #dc3545; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; transition: 0.3s;">
+                  <i class="fa-solid fa-trash"></i> Xóa
+                </button>
+              </form>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p style="text-align: center; color: #888; padding: 20px;">Chưa có nhà hàng nào được thêm.</p>
+        {% endif %}
+      </div>
+
+    </div>
+
+    <!-- Form Váy & Vét Cưới -->
+    <div id="dress-suit-form" class="form-section">
+      <div class="sub-tabs">
+        <div class="sub-tab active" onclick="switchSubTab('dress')"><i class="fa-solid fa-person-dress"></i> Váy Cưới</div>
+        <div class="sub-tab" onclick="switchSubTab('suit')"><i class="fa-solid fa-user-tie"></i> Vét Cưới</div>
+        <div class="sub-tab" onclick="switchSubTab('accessory')"><i class="fa-solid fa-ring"></i> Phụ Kiện</div>
+      </div>
+
+      <!-- Tab Váy Cưới -->
+      <div id="sub-dress" class="sub-section active">
+        <h2>Thêm Váy Cưới Mới</h2>
+        <form action="{{ url_for('add_dress') }}" method="POST" enctype="multipart/form-data">
+          
+          <div class="form-group">
+            <label>Tải ảnh váy cưới lên</label>
+            <input type="file" name="image" accept="image/*" required style="padding: 10px; border: 1px dashed #ccc; width: 100%;">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Tên váy cưới</label>
+              <div class="input-wrapper">
+                <input type="text" name="name" placeholder="Ví dụ: Váy cưới công chúa" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Thương hiệu</label>
+              <div class="input-wrapper">
+                <input type="text" name="brand" placeholder="Tên thương hiệu" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Màu sắc</label>
+              <div class="input-wrapper">
+                <input type="text" name="color" placeholder="Ví dụ: Trắng tinh khôi" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Chất liệu</label>
+              <div class="input-wrapper">
+                <input type="text" name="material" placeholder="Ví dụ: Voan, Ren" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Giá (VNĐ)</label>
+              <div class="input-wrapper">
+                <input type="text" name="price" class="price-input" placeholder="Ví dụ: 2.000.000" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Ưu đãi</label>
+              <div class="input-wrapper">
+                <input type="text" name="offer" placeholder="Ví dụ: Giảm 20%" required>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit">Lưu Váy Cưới</button>
+        </form>
+
+        <!-- Danh sách Váy cưới -->
+        <div class="restaurant-list" style="margin-top: 40px;">
+          <h3 style="text-align: left; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;">Danh sách Váy cưới</h3>
+          
+          {% if dresses %}
+          <div class="dress-grid">
+            {% for d in dresses %}
+            <div class="restaurant-card">
+              <img src="{{ url_for('static', filename='uploads/' + d.image) }}" alt="Váy cưới">
+              <div class="restaurant-card-content">
+                <h3>{{ d.name }}</h3>
+                <p><strong>Thương hiệu:</strong> {{ d.brand }}</p>
+                <p><strong>Màu sắc:</strong> {{ d.color }}</p>
+                <p><strong>Chất liệu:</strong> {{ d.material }}</p>
+                <p><strong>Ưu đãi:</strong> {{ d.offer }}</p>
+                <p><strong>Giá:</strong> <span style="color: red; font-weight: bold;">{{ d.price }} / VNĐ</span></p>
+                
+                <form action="{{ url_for('delete_dress', index=loop.index0) }}" method="POST" style="margin-top: 15px;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa váy cưới này?');">
+                  <button type="submit" style="background-color: #dc3545; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; transition: 0.3s;">
+                    <i class="fa-solid fa-trash"></i> Xóa
+                  </button>
+                </form>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p style="text-align: center; color: #888; padding: 20px;">Chưa có váy cưới nào được thêm.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Tab Vét Cưới -->
+      <div id="sub-suit" class="sub-section">
+        <h2>Thêm Vét Cưới Mới</h2>
+        <form action="{{ url_for('add_suit') }}" method="POST" enctype="multipart/form-data">
+          
+          <div class="form-group">
+            <label>Tải ảnh vét cưới lên</label>
+            <input type="file" name="image" accept="image/*" required style="padding: 10px; border: 1px dashed #ccc; width: 100%;">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Tên vét cưới</label>
+              <div class="input-wrapper">
+                <input type="text" name="name" placeholder="Ví dụ: Vét cưới lịch lãm" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Thương hiệu</label>
+              <div class="input-wrapper">
+                <input type="text" name="brand" placeholder="Tên thương hiệu" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Màu sắc</label>
+              <div class="input-wrapper">
+                <input type="text" name="color" placeholder="Ví dụ: Đen, Xanh Navy" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Chất liệu</label>
+              <div class="input-wrapper">
+                <input type="text" name="material" placeholder="Ví dụ: Kaki, Len" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Giá (VNĐ)</label>
+              <div class="input-wrapper">
+                <input type="text" name="price" class="price-input" placeholder="Ví dụ: 3.000.000" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Ưu đãi</label>
+              <div class="input-wrapper">
+                <input type="text" name="offer" placeholder="Ví dụ: Tặng kèm nơ" required>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit">Lưu Vét Cưới</button>
+        </form>
+
+        <!-- Danh sách Vét cưới -->
+        <div class="restaurant-list" style="margin-top: 40px;">
+          <h3 style="text-align: left; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;">Danh sách Vét cưới</h3>
+          
+          {% if suits %}
+          <div class="dress-grid">
+            {% for s in suits %}
+            <div class="restaurant-card">
+              <img src="{{ url_for('static', filename='uploads/' + s.image) }}" alt="Vét cưới">
+              <div class="restaurant-card-content">
+                <h3>{{ s.name }}</h3>
+                <p><strong>Thương hiệu:</strong> {{ s.brand }}</p>
+                <p><strong>Màu sắc:</strong> {{ s.color }}</p>
+                <p><strong>Chất liệu:</strong> {{ s.material }}</p>
+                <p><strong>Ưu đãi:</strong> {{ s.offer }}</p>
+                <p><strong>Giá:</strong> <span style="color: red; font-weight: bold;">{{ s.price }} / VNĐ</span></p>
+                
+                <form action="{{ url_for('delete_suit', index=loop.index0) }}" method="POST" style="margin-top: 15px;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa vét cưới này?');">
+                  <button type="submit" style="background-color: #dc3545; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; transition: 0.3s;">
+                    <i class="fa-solid fa-trash"></i> Xóa
+                  </button>
+                </form>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p style="text-align: center; color: #888; padding: 20px;">Chưa có vét cưới nào được thêm.</p>
+          {% endif %}
+        </div>
+      </div>
+      
+      <!-- Tab Phụ Kiện -->
+      <div id="sub-accessory" class="sub-section">
+        <h2>Thêm Phụ Kiện Mới</h2>
+        <form action="{{ url_for('add_accessory') }}" method="POST" enctype="multipart/form-data">
+          
+          <div class="form-row">
+            <div class="form-group" style="flex: 1;">
+              <label>Loại phụ kiện</label>
+              <div style="display: flex; gap: 20px; align-items: center; height: 40px;">
+                <label style="font-weight: normal; font-size: 16px;"><input type="radio" name="acc_type" value="male" required> Phụ kiện Nam</label>
+                <label style="font-weight: normal; font-size: 16px;"><input type="radio" name="acc_type" value="female" required> Phụ kiện Nữ</label>
+              </div>
+            </div>
+            <div class="form-group" style="flex: 2;">
+              <label>Tải ảnh phụ kiện lên</label>
+              <input type="file" name="image" accept="image/*" required style="padding: 10px; border: 1px dashed #ccc; width: 100%;">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Tên phụ kiện</label>
+              <div class="input-wrapper">
+                <input type="text" name="name" placeholder="Ví dụ: Vương miện, Cà vạt..." required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Thương hiệu</label>
+              <div class="input-wrapper">
+                <input type="text" name="brand" placeholder="Tên thương hiệu" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Giá (VNĐ)</label>
+              <div class="input-wrapper">
+                <input type="text" name="price" class="price-input" placeholder="Ví dụ: 500.000" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Ưu đãi</label>
+              <div class="input-wrapper">
+                <input type="text" name="offer" placeholder="Ví dụ: Mua 1 tặng 1" required>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit">Lưu Phụ Kiện</button>
+        </form>
+
+        <div class="restaurant-list" style="margin-top: 40px;">
+          <h3 style="text-align: left; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;">Danh sách Phụ Kiện Nữ</h3>
+          <div class="dress-grid">
+            {% for a in accessories %}
+              {% if a.type == 'female' %}
+              <div class="restaurant-card">
+                <img src="{{ url_for('static', filename='uploads/' + a.image) }}" alt="Phụ kiện">
+                <div class="restaurant-card-content">
+                  <h3>{{ a.name }}</h3>
+                  <p><strong>Thương hiệu:</strong> {{ a.brand }}</p>
+                  <p><strong>Ưu đãi:</strong> {{ a.offer }}</p>
+                  <p><strong>Giá:</strong> <span style="color: red; font-weight: bold;">{{ a.price }} / VNĐ</span></p>
+                  
+                  <form action="{{ url_for('delete_accessory', index=loop.index0) }}" method="POST" style="margin-top: 15px;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa phụ kiện này?');">
+                    <button type="submit" style="background-color: #dc3545; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; transition: 0.3s;">
+                      <i class="fa-solid fa-trash"></i> Xóa
+                    </button>
+                  </form>
+                </div>
+              </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+          
+          <h3 style="text-align: left; margin-top: 40px; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;">Danh sách Phụ Kiện Nam</h3>
+          <div class="dress-grid">
+            {% for a in accessories %}
+              {% if a.type == 'male' %}
+              <div class="restaurant-card">
+                <img src="{{ url_for('static', filename='uploads/' + a.image) }}" alt="Phụ kiện">
+                <div class="restaurant-card-content">
+                  <h3>{{ a.name }}</h3>
+                  <p><strong>Thương hiệu:</strong> {{ a.brand }}</p>
+                  <p><strong>Ưu đãi:</strong> {{ a.offer }}</p>
+                  <p><strong>Giá:</strong> <span style="color: red; font-weight: bold;">{{ a.price }} / VNĐ</span></p>
+                  
+                  <form action="{{ url_for('delete_accessory', index=loop.index0) }}" method="POST" style="margin-top: 15px;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa phụ kiện này?');">
+                    <button type="submit" style="background-color: #dc3545; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; transition: 0.3s;">
+                      <i class="fa-solid fa-trash"></i> Xóa
+                    </button>
+                  </form>
+                </div>
+              </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Trang Trí -->
+    <div id="decor-form" class="form-section">
+      <div class="sub-tabs">
+        <div class="sub-tab active" onclick="switchDecorTab('stage')"><i class="fa-solid fa-masks-theater"></i> Sân Khấu</div>
+        <div class="sub-tab" onclick="switchDecorTab('table')"><i class="fa-solid fa-chair"></i> Áo Ghế & Bàn</div>
+      </div>
+
+      <!-- Tab Sân Khấu -->
+      <div id="sub-stage" class="sub-section active">
+        <h2>Thêm Thiết Kế Sân Khấu</h2>
+        <form action="{{ url_for('add_decoration') }}" method="POST" enctype="multipart/form-data">
+          
+          <div class="form-row">
+            <div class="form-group" style="flex: 1;">
+              <label>Loại sân khấu</label>
+              <div style="display: flex; gap: 20px; align-items: center; height: 40px;">
+                <label style="font-weight: normal; font-size: 16px;"><input type="radio" name="decor_type" value="stage_effect" required> Hiệu ứng sân khấu</label>
+                <label style="font-weight: normal; font-size: 16px;"><input type="radio" name="decor_type" value="stage_screen" required> Màn sân khấu</label>
+              </div>
+            </div>
+            <div class="form-group" style="flex: 2;">
+              <label>Tải ảnh lên</label>
+              <input type="file" name="image" accept="image/*" required style="padding: 10px; border: 1px dashed #ccc; width: 100%;">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Tên</label>
+              <div class="input-wrapper">
+                <input type="text" name="name" placeholder="Tên thiết kế sân khấu" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Giá (VNĐ)</label>
+              <div class="input-wrapper">
+                <input type="text" name="price" class="price-input" placeholder="Ví dụ: 1.000.000" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Ưu đãi</label>
+              <div class="input-wrapper">
+                <input type="text" name="offer" placeholder="Ví dụ: Giảm 10%" required>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit">Lưu Sân Khấu</button>
+        </form>
+
+        <div class="restaurant-list" style="margin-top: 40px;">
+          <h3 style="text-align: left; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;">Danh sách Hiệu ứng sân khấu</h3>
+          <div class="dress-grid">
+            {% for d in decorations %}
+              {% if d.type == 'stage_effect' %}
+              <div class="restaurant-card">
+                <img src="{{ url_for('static', filename='uploads/' + d.image) }}" alt="Hiệu ứng sân khấu">
+                <div class="restaurant-card-content">
+                  <h3>{{ d.name }}</h3>
+                  <p><strong>Ưu đãi:</strong> {{ d.offer }}</p>
+                  <p><strong>Giá:</strong> <span style="color: red; font-weight: bold;">{{ d.price }} / VNĐ</span></p>
+                  
+                  <form action="{{ url_for('delete_decoration', index=loop.index0) }}" method="POST" style="margin-top: 15px;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa mục này?');">
+                    <button type="submit" style="background-color: #dc3545; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; transition: 0.3s;">
+                      <i class="fa-solid fa-trash"></i> Xóa
+                    </button>
+                  </form>
+                </div>
+              </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+
+          <h3 style="text-align: left; margin-top: 40px; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;">Danh sách Màn sân khấu</h3>
+          <div class="dress-grid">
+            {% for d in decorations %}
+              {% if d.type == 'stage_screen' %}
+              <div class="restaurant-card">
+                <img src="{{ url_for('static', filename='uploads/' + d.image) }}" alt="Màn sân khấu">
+                <div class="restaurant-card-content">
+                  <h3>{{ d.name }}</h3>
+                  <p><strong>Ưu đãi:</strong> {{ d.offer }}</p>
+                  <p><strong>Giá:</strong> <span style="color: red; font-weight: bold;">{{ d.price }} / VNĐ</span></p>
+                  
+                  <form action="{{ url_for('delete_decoration', index=loop.index0) }}" method="POST" style="margin-top: 15px;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa mục này?');">
+                    <button type="submit" style="background-color: #dc3545; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; transition: 0.3s;">
+                      <i class="fa-solid fa-trash"></i> Xóa
+                    </button>
+                  </form>
+                </div>
+              </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Áo Ghế & Bàn -->
+      <div id="sub-table" class="sub-section">
+        <h2>Thêm Áo Ghế & Bàn Mới</h2>
+        <form action="{{ url_for('add_decoration') }}" method="POST" enctype="multipart/form-data">
+          <input type="hidden" name="decor_type" value="table_chair">
+          
+          <div class="form-group">
+            <label>Tải ảnh lên</label>
+            <input type="file" name="image" accept="image/*" required style="padding: 10px; border: 1px dashed #ccc; width: 100%;">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Tên</label>
+              <div class="input-wrapper">
+                <input type="text" name="name" placeholder="Tên thiết kế áo ghế & bàn" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Giá (VNĐ)</label>
+              <div class="input-wrapper">
+                <input type="text" name="price" class="price-input" placeholder="Ví dụ: 200.000" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Ưu đãi</label>
+              <div class="input-wrapper">
+                <input type="text" name="offer" placeholder="Ví dụ: Miễn phí vận chuyển" required>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit">Lưu Áo Ghế & Bàn</button>
+        </form>
+
+        <div class="restaurant-list" style="margin-top: 40px;">
+          <h3 style="text-align: left; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;">Danh sách Áo Ghế & Bàn</h3>
+          <div class="dress-grid">
+            {% for d in decorations %}
+              {% if d.type == 'table_chair' %}
+              <div class="restaurant-card">
+                <img src="{{ url_for('static', filename='uploads/' + d.image) }}" alt="Áo ghế và bàn">
+                <div class="restaurant-card-content">
+                  <h3>{{ d.name }}</h3>
+                  <p><strong>Ưu đãi:</strong> {{ d.offer }}</p>
+                  <p><strong>Giá:</strong> <span style="color: red; font-weight: bold;">{{ d.price }} / VNĐ</span></p>
+                  
+                  <form action="{{ url_for('delete_decoration', index=loop.index0) }}" method="POST" style="margin-top: 15px;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa mục này?');">
+                    <button type="submit" style="background-color: #dc3545; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; transition: 0.3s;">
+                      <i class="fa-solid fa-trash"></i> Xóa
+                    </button>
+                  </form>
+                </div>
+              </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Chụp Ảnh / Quay Phim -->
+    <div id="media-form" class="form-section">
+      <div class="sub-tabs">
+        <div class="sub-tab active" onclick="switchMediaTab('photo')"><i class="fa-solid fa-camera"></i> Chụp ảnh</div>
+        <div class="sub-tab" onclick="switchMediaTab('video')"><i class="fa-solid fa-video"></i> Quay phim</div>
+      </div>
+
+      <!-- Tab Chụp ảnh -->
+      <div id="sub-photo" class="sub-section active">
+        <h2>Thêm Dịch vụ Chụp Ảnh</h2>
+        <form action="{{ url_for('add_media_service') }}" method="POST" enctype="multipart/form-data">
+          <input type="hidden" name="media_type" value="photo">
+          
+          <div class="form-group">
+            <label>Tải ảnh người chụp (hoặc ảnh tiêu biểu) lên</label>
+            <input type="file" name="image" accept="image/*" required style="padding: 10px; border: 1px dashed #ccc; width: 100%;">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Tên thợ chụp ảnh</label>
+              <div class="input-wrapper">
+                <input type="text" name="name" placeholder="Ví dụ: Nguyễn Văn A" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Thâm niên (Kinh nghiệm)</label>
+              <div class="input-wrapper">
+                <input type="text" name="experience" placeholder="Ví dụ: 5 năm" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Thiết bị sử dụng</label>
+              <div class="input-wrapper">
+                <input type="text" name="equipment" placeholder="Ví dụ: Sony A7IV, Lens 85mm" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Giá (VNĐ)</label>
+              <div class="input-wrapper">
+                <input type="text" name="price" class="price-input" placeholder="Ví dụ: 5.000.000" required>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit">Lưu Thợ Chụp Ảnh</button>
+        </form>
+
+        <div class="restaurant-list" style="margin-top: 40px;">
+          <h3 style="text-align: left; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;">Danh sách Dịch vụ Chụp ảnh</h3>
+          <div class="dress-grid">
+            {% for m in media_services %}
+              {% if m.type == 'photo' %}
+              <div class="restaurant-card">
+                <img src="{{ url_for('static', filename='uploads/' + m.image) }}" alt="Chụp ảnh">
+                <div class="restaurant-card-content">
+                  <h3>{{ m.name }}</h3>
+                  <p><strong><i class="fa-solid fa-clock"></i> Thâm niên:</strong> {{ m.experience }}</p>
+                  <p><strong><i class="fa-solid fa-camera"></i> Thiết bị:</strong> {{ m.equipment }}</p>
+                  <p><strong>Giá:</strong> <span style="color: red; font-weight: bold;">{{ m.price }} / VNĐ</span></p>
+                  
+                  <form action="{{ url_for('delete_media_service', index=loop.index0) }}" method="POST" style="margin-top: 15px;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa dịch vụ này?');">
+                    <button type="submit" style="background-color: #dc3545; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; transition: 0.3s;">
+                      <i class="fa-solid fa-trash"></i> Xóa
+                    </button>
+                  </form>
+                </div>
+              </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Quay phim -->
+      <div id="sub-video" class="sub-section">
+        <h2>Thêm Dịch vụ Quay Phim</h2>
+        <form action="{{ url_for('add_media_service') }}" method="POST" enctype="multipart/form-data">
+          <input type="hidden" name="media_type" value="video">
+          
+          <div class="form-group">
+            <label>Tải ảnh người quay (hoặc ảnh tiêu biểu) lên</label>
+            <input type="file" name="image" accept="image/*" required style="padding: 10px; border: 1px dashed #ccc; width: 100%;">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Tên thợ quay phim</label>
+              <div class="input-wrapper">
+                <input type="text" name="name" placeholder="Ví dụ: Trần Văn B" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Thâm niên (Kinh nghiệm)</label>
+              <div class="input-wrapper">
+                <input type="text" name="experience" placeholder="Ví dụ: 7 năm" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Thiết bị sử dụng</label>
+              <div class="input-wrapper">
+                <input type="text" name="equipment" placeholder="Ví dụ: Sony FX3, Gimbal RS3" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Giá (VNĐ)</label>
+              <div class="input-wrapper">
+                <input type="text" name="price" class="price-input" placeholder="Ví dụ: 8.000.000" required>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit">Lưu Thợ Quay Phim</button>
+        </form>
+
+        <div class="restaurant-list" style="margin-top: 40px;">
+          <h3 style="text-align: left; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;">Danh sách Dịch vụ Quay phim</h3>
+          <div class="dress-grid">
+            {% for m in media_services %}
+              {% if m.type == 'video' %}
+              <div class="restaurant-card">
+                <img src="{{ url_for('static', filename='uploads/' + m.image) }}" alt="Quay phim">
+                <div class="restaurant-card-content">
+                  <h3>{{ m.name }}</h3>
+                  <p><strong><i class="fa-solid fa-clock"></i> Thâm niên:</strong> {{ m.experience }}</p>
+                  <p><strong><i class="fa-solid fa-video"></i> Thiết bị:</strong> {{ m.equipment }}</p>
+                  <p><strong>Giá:</strong> <span style="color: red; font-weight: bold;">{{ m.price }} / VNĐ</span></p>
+                  
+                  <form action="{{ url_for('delete_media_service', index=loop.index0) }}" method="POST" style="margin-top: 15px;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa dịch vụ này?');">
+                    <button type="submit" style="background-color: #dc3545; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; transition: 0.3s;">
+                      <i class="fa-solid fa-trash"></i> Xóa
+                    </button>
+                  </form>
+                </div>
+              </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Nghi thức lễ -->
+    <div id="ritual-form" class="form-section">
+      <div class="sub-tabs">
+        <div class="sub-tab active" onclick="switchRitualTab('wine')"><i class="fa-solid fa-wine-glass"></i> Tháp rượu</div>
+        <div class="sub-tab" onclick="switchRitualTab('cake')"><i class="fa-solid fa-cake-candles"></i> Bánh cưới</div>
+      </div>
+
+      <!-- Tab Tháp rượu -->
+      <div id="sub-wine" class="sub-section active">
+        <h2>Thêm Tháp Rượu Mới</h2>
+        <form action="{{ url_for('add_ritual') }}" method="POST" enctype="multipart/form-data">
+          <input type="hidden" name="ritual_type" value="wine">
+          
+          <div class="form-group">
+            <label>Tải ảnh lên</label>
+            <input type="file" name="image" accept="image/*" required style="padding: 10px; border: 1px dashed #ccc; width: 100%;">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Tên tháp rượu</label>
+              <div class="input-wrapper">
+                <input type="text" name="name" placeholder="Ví dụ: Tháp rượu 5 tầng pha lê" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Số tầng</label>
+              <div class="input-wrapper">
+                <input type="number" name="tiers" placeholder="Ví dụ: 5" required style="width: 100%; border: none; outline: none; background: transparent;">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Chiều cao (cm)</label>
+              <div class="input-wrapper">
+                <input type="number" name="height" placeholder="Ví dụ: 120" required style="width: 100%; border: none; outline: none; background: transparent;">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Chiều rộng (cm)</label>
+              <div class="input-wrapper">
+                <input type="number" name="width" placeholder="Ví dụ: 80" required style="width: 100%; border: none; outline: none; background: transparent;">
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit">Lưu Tháp Rượu</button>
+        </form>
+
+        <div class="restaurant-list" style="margin-top: 40px;">
+          <h3 style="text-align: left; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;">Danh sách Tháp rượu</h3>
+          <div class="dress-grid">
+            {% for r in rituals %}
+              {% if r.type == 'wine' %}
+              <div class="restaurant-card">
+                <img src="{{ url_for('static', filename='uploads/' + r.image) }}" alt="Tháp rượu">
+                <div class="restaurant-card-content">
+                  <h3>{{ r.name }}</h3>
+                  <p><strong>Số tầng:</strong> {{ r.tiers }} tầng</p>
+                  <p><strong>Kích thước:</strong> {{ r.height }}cm (cao) x {{ r.width }}cm (rộng)</p>
+                  
+                  <form action="{{ url_for('delete_ritual', index=loop.index0) }}" method="POST" style="margin-top: 15px;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa mục này?');">
+                    <button type="submit" style="background-color: #dc3545; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; transition: 0.3s;">
+                      <i class="fa-solid fa-trash"></i> Xóa
+                    </button>
+                  </form>
+                </div>
+              </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Bánh cưới -->
+      <div id="sub-cake" class="sub-section">
+        <h2>Thêm Bánh Cưới Mới</h2>
+        <form action="{{ url_for('add_ritual') }}" method="POST" enctype="multipart/form-data">
+          <input type="hidden" name="ritual_type" value="cake">
+          
+          <div class="form-group">
+            <label>Tải ảnh lên</label>
+            <input type="file" name="image" accept="image/*" required style="padding: 10px; border: 1px dashed #ccc; width: 100%;">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Tên bánh cưới</label>
+              <div class="input-wrapper">
+                <input type="text" name="name" placeholder="Ví dụ: Bánh cưới 3 tầng đính hoa" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Số tầng</label>
+              <div class="input-wrapper">
+                <input type="number" name="tiers" placeholder="Ví dụ: 3" required style="width: 100%; border: none; outline: none; background: transparent;">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Chiều cao (cm)</label>
+              <div class="input-wrapper">
+                <input type="number" name="height" placeholder="Ví dụ: 100" required style="width: 100%; border: none; outline: none; background: transparent;">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Chiều rộng (cm)</label>
+              <div class="input-wrapper">
+                <input type="number" name="width" placeholder="Ví dụ: 60" required style="width: 100%; border: none; outline: none; background: transparent;">
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit">Lưu Bánh Cưới</button>
+        </form>
+
+        <div class="restaurant-list" style="margin-top: 40px;">
+          <h3 style="text-align: left; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;">Danh sách Bánh cưới</h3>
+          <div class="dress-grid">
+            {% for r in rituals %}
+              {% if r.type == 'cake' %}
+              <div class="restaurant-card">
+                <img src="{{ url_for('static', filename='uploads/' + r.image) }}" alt="Bánh cưới">
+                <div class="restaurant-card-content">
+                  <h3>{{ r.name }}</h3>
+                  <p><strong>Số tầng:</strong> {{ r.tiers }} tầng</p>
+                  <p><strong>Kích thước:</strong> {{ r.height }}cm (cao) x {{ r.width }}cm (rộng)</p>
+                  
+                  <form action="{{ url_for('delete_ritual', index=loop.index0) }}" method="POST" style="margin-top: 15px;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa mục này?');">
+                    <button type="submit" style="background-color: #dc3545; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; transition: 0.3s;">
+                      <i class="fa-solid fa-trash"></i> Xóa
+                    </button>
+                  </form>
+                </div>
+              </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Nhân sự sân khấu -->
+    <div id="personnel-form" class="form-section">
+      <div class="sub-tabs">
+        <div class="sub-tab active" onclick="switchPersonnelTab('mc')"><i class="fa-solid fa-microphone-lines"></i> MC</div>
+        <div class="sub-tab" onclick="switchPersonnelTab('band')"><i class="fa-solid fa-guitar"></i> Ban nhạc</div>
+        <div class="sub-tab" onclick="switchPersonnelTab('singer')"><i class="fa-solid fa-music"></i> Ca sĩ</div>
+      </div>
+
+      <!-- Tab MC -->
+      <div id="sub-mc" class="sub-section active">
+        <h2>Thêm MC Mới</h2>
+        <form action="{{ url_for('add_personnel') }}" method="POST" enctype="multipart/form-data">
+          <input type="hidden" name="p_type" value="mc">
+          
+          <div class="form-group">
+            <label>Tải ảnh MC lên</label>
+            <input type="file" name="image" accept="image/*" required style="padding: 10px; border: 1px dashed #ccc; width: 100%;">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Tên MC</label>
+              <div class="input-wrapper">
+                <input type="text" name="name" placeholder="Ví dụ: MC Trấn Thành" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Thâm niên (Kinh nghiệm)</label>
+              <div class="input-wrapper">
+                <input type="text" name="experience" placeholder="Ví dụ: 10 năm" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Chất giọng</label>
+              <div class="input-wrapper">
+                <input type="text" name="voice" placeholder="Ví dụ: Truyền cảm, ấm áp, Nam Bộ" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Giá (VNĐ)</label>
+              <div class="input-wrapper">
+                <input type="text" name="price" class="price-input" placeholder="Ví dụ: 5.000.000" required>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit">Lưu MC</button>
+        </form>
+
+        <div class="restaurant-list" style="margin-top: 40px;">
+          <h3 style="text-align: left; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;">Danh sách MC</h3>
+          <div class="dress-grid">
+            {% for p in personnel %}
+              {% if p.type == 'mc' %}
+              <div class="restaurant-card">
+                <img src="{{ url_for('static', filename='uploads/' + p.image) }}" alt="MC">
+                <div class="restaurant-card-content">
+                  <h3>{{ p.name }}</h3>
+                  <p><strong><i class="fa-solid fa-clock"></i> Thâm niên:</strong> {{ p.experience }}</p>
+                  <p><strong><i class="fa-solid fa-microphone-lines"></i> Chất giọng:</strong> {{ p.voice }}</p>
+                  <p><strong>Giá:</strong> <span style="color: red; font-weight: bold;">{{ p.price }} / VNĐ</span></p>
+                  
+                  <form action="{{ url_for('delete_personnel', index=loop.index0) }}" method="POST" style="margin-top: 15px;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa nhân sự này?');">
+                    <button type="submit" style="background-color: #dc3545; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; transition: 0.3s;">
+                      <i class="fa-solid fa-trash"></i> Xóa
+                    </button>
+                  </form>
+                </div>
+              </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Ban nhạc -->
+      <div id="sub-band" class="sub-section">
+        <h2>Thêm Ban Nhạc Mới</h2>
+        <form action="{{ url_for('add_personnel') }}" method="POST" enctype="multipart/form-data">
+          <input type="hidden" name="p_type" value="band">
+          
+          <div class="form-group">
+            <label>Tải ảnh Ban nhạc lên</label>
+            <input type="file" name="image" accept="image/*" required style="padding: 10px; border: 1px dashed #ccc; width: 100%;">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Tên ban nhạc</label>
+              <div class="input-wrapper">
+                <input type="text" name="name" placeholder="Ví dụ: Acoustic Band" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Thâm niên (Kinh nghiệm)</label>
+              <div class="input-wrapper">
+                <input type="text" name="experience" placeholder="Ví dụ: 5 năm" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Sở trường âm nhạc</label>
+              <div class="input-wrapper">
+                <input type="text" name="specialty" placeholder="Ví dụ: Acoustic, Pop Ballad, Jazz" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Giá (VNĐ)</label>
+              <div class="input-wrapper">
+                <input type="text" name="price" class="price-input" placeholder="Ví dụ: 8.000.000" required>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit">Lưu Ban Nhạc</button>
+        </form>
+
+        <div class="restaurant-list" style="margin-top: 40px;">
+          <h3 style="text-align: left; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;">Danh sách Ban nhạc</h3>
+          <div class="dress-grid">
+            {% for p in personnel %}
+              {% if p.type == 'band' %}
+              <div class="restaurant-card">
+                <img src="{{ url_for('static', filename='uploads/' + p.image) }}" alt="Ban nhạc">
+                <div class="restaurant-card-content">
+                  <h3>{{ p.name }}</h3>
+                  <p><strong><i class="fa-solid fa-clock"></i> Thâm niên:</strong> {{ p.experience }}</p>
+                  <p><strong><i class="fa-solid fa-music"></i> Sở trường:</strong> {{ p.specialty }}</p>
+                  <p><strong>Giá:</strong> <span style="color: red; font-weight: bold;">{{ p.price }} / VNĐ</span></p>
+                  
+                  <form action="{{ url_for('delete_personnel', index=loop.index0) }}" method="POST" style="margin-top: 15px;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa nhân sự này?');">
+                    <button type="submit" style="background-color: #dc3545; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; transition: 0.3s;">
+                      <i class="fa-solid fa-trash"></i> Xóa
+                    </button>
+                  </form>
+                </div>
+              </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Ca sĩ -->
+      <div id="sub-singer" class="sub-section">
+        <h2>Thêm Ca Sĩ Mới</h2>
+        <form action="{{ url_for('add_personnel') }}" method="POST" enctype="multipart/form-data">
+          <input type="hidden" name="p_type" value="singer">
+          
+          <div class="form-group">
+            <label>Tải ảnh Ca sĩ lên</label>
+            <input type="file" name="image" accept="image/*" required style="padding: 10px; border: 1px dashed #ccc; width: 100%;">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Tên ca sĩ</label>
+              <div class="input-wrapper">
+                <input type="text" name="name" placeholder="Ví dụ: Ca sĩ Lê Hiếu" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Thâm niên (Kinh nghiệm)</label>
+              <div class="input-wrapper">
+                <input type="text" name="experience" placeholder="Ví dụ: 15 năm" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Sở trường âm nhạc</label>
+              <div class="input-wrapper">
+                <input type="text" name="specialty" placeholder="Ví dụ: Pop Ballad, Tình khúc xưa" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Giá (VNĐ)</label>
+              <div class="input-wrapper">
+                <input type="text" name="price" class="price-input" placeholder="Ví dụ: 15.000.000" required>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit">Lưu Ca Sĩ</button>
+        </form>
+
+        <div class="restaurant-list" style="margin-top: 40px;">
+          <h3 style="text-align: left; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;">Danh sách Ca sĩ</h3>
+          <div class="dress-grid">
+            {% for p in personnel %}
+              {% if p.type == 'singer' %}
+              <div class="restaurant-card">
+                <img src="{{ url_for('static', filename='uploads/' + p.image) }}" alt="Ca sĩ">
+                <div class="restaurant-card-content">
+                  <h3>{{ p.name }}</h3>
+                  <p><strong><i class="fa-solid fa-clock"></i> Thâm niên:</strong> {{ p.experience }}</p>
+                  <p><strong><i class="fa-solid fa-music"></i> Sở trường:</strong> {{ p.specialty }}</p>
+                  <p><strong>Giá:</strong> <span style="color: red; font-weight: bold;">{{ p.price }} / VNĐ</span></p>
+                  
+                  <form action="{{ url_for('delete_personnel', index=loop.index0) }}" method="POST" style="margin-top: 15px;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa nhân sự này?');">
+                    <button type="submit" style="background-color: #dc3545; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; transition: 0.3s;">
+                      <i class="fa-solid fa-trash"></i> Xóa
+                    </button>
+                  </form>
+                </div>
+              </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Cẩm nang cưới -->
+    <div id="handbook-form" class="form-section">
+      <h2>Cập nhật Cẩm Nang Cưới</h2>
+      <form action="{{ url_for('update_handbook') }}" method="POST">
+        <div class="form-group">
+          <label>Nội dung Cẩm nang cưới</label>
+          <div class="input-wrapper" style="height: auto;">
+            <textarea name="content" rows="15" placeholder="Nhập nội dung cẩm nang cưới vào đây..." required style="width: 100%; border: none; outline: none; background: transparent; padding: 10px; font-family: inherit; font-size: 14px; line-height: 1.6;">{{ handbook_content }}</textarea>
+          </div>
+          <p style="font-size: 12px; color: #888; margin-top: 5px;">* Nội dung bạn nhập ở đây sẽ được hiển thị trên trang Cẩm nang cưới của người dùng.</p>
+        </div>
+        
+        <button type="submit" class="btn-submit"><i class="fa-solid fa-floppy-disk"></i> Lưu Nội Dung</button>
+      </form>
+    </div>
+
+    <!-- Form Thiệp cưới -->
+    <div id="invitation-form" class="form-section">
+      <h2>Thêm Thiệp Cưới Mới</h2>
+      <form action="{{ url_for('add_invitation') }}" method="POST" enctype="multipart/form-data">
+        <div class="form-group">
+          <label>Tải ảnh Thiệp lên</label>
+          <input type="file" name="image" accept="image/*" required style="padding: 10px; border: 1px dashed #ccc; width: 100%;">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Tên thiệp cưới</label>
+            <div class="input-wrapper">
+              <input type="text" name="name" placeholder="Ví dụ: Thiệp cưới Lorya Cao cấp" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Loại giấy</label>
+            <div class="input-wrapper">
+              <input type="text" name="paper_type" placeholder="Ví dụ: Giấy mỹ thuật, Ánh kim" required>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Giá (VNĐ / thiệp)</label>
+            <div class="input-wrapper">
+              <input type="text" name="price" class="price-input" placeholder="Ví dụ: 15.000" required>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit">Lưu Thiệp Cưới</button>
+      </form>
+
+      <div class="restaurant-list" style="margin-top: 40px;">
+        <h3 style="text-align: left; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;">Danh sách Thiệp cưới</h3>
+        <div class="dress-grid">
+          {% for i in invitations %}
+          <div class="restaurant-card">
+            <img src="{{ url_for('static', filename='uploads/' + i.image) }}" alt="Thiệp cưới">
+            <div class="restaurant-card-content">
+              <h3>{{ i.name }}</h3>
+              <p><strong><i class="fa-solid fa-scroll"></i> Loại giấy:</strong> {{ i.paper_type }}</p>
+              <p><strong>Giá:</strong> <span style="color: red; font-weight: bold;">{{ i.price }} / thiệp</span></p>
+              
+              <form action="{{ url_for('delete_invitation', index=loop.index0) }}" method="POST" style="margin-top: 15px;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa thiệp này?');">
+                <button type="submit" style="background-color: #dc3545; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; transition: 0.3s;">
+                  <i class="fa-solid fa-trash"></i> Xóa
+                </button>
+              </form>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Đồ ăn -->
+    <div id="food-form" class="form-section">
+      <div class="sub-tabs">
+        <div class="sub-tab active" onclick="switchFoodTab('alacarte')"><i class="fa-solid fa-bowl-food"></i> Tự chọn</div>
+        <div class="sub-tab" onclick="switchFoodTab('combo')"><i class="fa-solid fa-box-open"></i> Gói combo</div>
+      </div>
+
+      <!-- Tab Tự chọn -->
+      <div id="sub-alacarte" class="sub-section active">
+        <h2>Thêm Món Tự Chọn</h2>
+        <form action="{{ url_for('add_food') }}" method="POST" enctype="multipart/form-data">
+          <input type="hidden" name="f_type" value="alacarte">
+          
+          <div class="form-group">
+            <label>Tải ảnh món ăn lên</label>
+            <input type="file" name="image" accept="image/*" required style="padding: 10px; border: 1px dashed #ccc; width: 100%;">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Tên món</label>
+              <div class="input-wrapper">
+                <input type="text" name="name" placeholder="Ví dụ: Súp bào ngư" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Thành phần</label>
+              <div class="input-wrapper">
+                <input type="text" name="ingredients" placeholder="Ví dụ: Bào ngư, nấm đông cô, thịt cua..." required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Giá (VNĐ / bàn)</label>
+              <div class="input-wrapper">
+                <input type="text" name="price" class="price-input" placeholder="Ví dụ: 500.000" required>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit">Lưu Món Ăn</button>
+        </form>
+
+        <div class="restaurant-list" style="margin-top: 40px;">
+          <h3 style="text-align: left; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;">Danh sách Món tự chọn</h3>
+          <div class="dress-grid">
+            {% for f in foods %}
+              {% if f.type == 'alacarte' %}
+              <div class="restaurant-card">
+                <img src="{{ url_for('static', filename='uploads/' + f.image) }}" alt="Món ăn">
+                <div class="restaurant-card-content">
+                  <h3>{{ f.name }}</h3>
+                  <p><strong><i class="fa-solid fa-list-ul"></i> Thành phần:</strong> {{ f.ingredients }}</p>
+                  <p><strong>Giá:</strong> <span style="color: red; font-weight: bold;">{{ f.price }} / bàn</span></p>
+                  
+                  <form action="{{ url_for('delete_food', index=loop.index0) }}" method="POST" style="margin-top: 15px;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa món này?');">
+                    <button type="submit" style="background-color: #dc3545; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; transition: 0.3s;">
+                      <i class="fa-solid fa-trash"></i> Xóa
+                    </button>
+                  </form>
+                </div>
+              </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Gói combo -->
+      <div id="sub-combo" class="sub-section">
+        <h2>Thêm Gói Combo Mới</h2>
+        <form action="{{ url_for('add_food') }}" method="POST" enctype="multipart/form-data">
+          <input type="hidden" name="f_type" value="combo">
+          
+          <div class="form-group">
+            <label>Tải ảnh gói combo lên</label>
+            <input type="file" name="image" accept="image/*" required style="padding: 10px; border: 1px dashed #ccc; width: 100%;">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Tên gói combo</label>
+              <div class="input-wrapper">
+                <input type="text" name="name" placeholder="Ví dụ: Combo Hoàng Gia" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Gồm những món</label>
+              <div class="input-wrapper">
+                <input type="text" name="ingredients" placeholder="Ví dụ: Súp bào ngư, Tôm hùm hấp, Lẩu Thái..." required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Giá (VNĐ / bàn)</label>
+              <div class="input-wrapper">
+                <input type="text" name="price" class="price-input" placeholder="Ví dụ: 6.000.000" required>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit">Lưu Gói Combo</button>
+        </form>
+
+        <div class="restaurant-list" style="margin-top: 40px;">
+          <h3 style="text-align: left; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;">Danh sách Gói combo</h3>
+          <div class="dress-grid">
+            {% for f in foods %}
+              {% if f.type == 'combo' %}
+              <div class="restaurant-card">
+                <img src="{{ url_for('static', filename='uploads/' + f.image) }}" alt="Gói combo">
+                <div class="restaurant-card-content">
+                  <h3>{{ f.name }}</h3>
+                  <p><strong><i class="fa-solid fa-list-ul"></i> Gồm các món:</strong> {{ f.ingredients }}</p>
+                  <p><strong>Giá:</strong> <span style="color: red; font-weight: bold;">{{ f.price }} / bàn</span></p>
+                  
+                  <form action="{{ url_for('delete_food', index=loop.index0) }}" method="POST" style="margin-top: 15px;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa gói này?');">
+                    <button type="submit" style="background-color: #dc3545; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; transition: 0.3s;">
+                      <i class="fa-solid fa-trash"></i> Xóa
+                    </button>
+                  </form>
+                </div>
+              </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Logic for price inputs formatting
+      const priceInputs = document.querySelectorAll('#price-input, .price-input');
+      priceInputs.forEach(input => {
+        input.addEventListener('input', function(e) {
+          let value = e.target.value.replace(/\./g, '').replace(/\D/g, '');
+          if (value !== '') {
+            value = value.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+          }
+          e.target.value = value;
+        });
+      });
+
+      // Logic to keep the active tab open
+      const urlParams = new URLSearchParams(window.location.search);
+      const activeTab = urlParams.get('active');
+      if (activeTab === 'restaurant') {
+        showSection('restaurant-form');
+      } else if (activeTab === 'dress') {
+        showSection('dress-suit-form');
+        switchSubTab('dress');
+      } else if (activeTab === 'suit') {
+        showSection('dress-suit-form');
+        switchSubTab('suit');
+      } else if (activeTab === 'accessory') {
+        showSection('dress-suit-form');
+        switchSubTab('accessory');
+      } else if (activeTab === 'decor') {
+        showSection('decor-form');
+        switchDecorTab('stage');
+      } else if (activeTab === 'media') {
+        showSection('media-form');
+        switchMediaTab('photo');
+      } else if (activeTab === 'ritual') {
+        showSection('ritual-form');
+        switchRitualTab('wine');
+      } else if (activeTab === 'personnel') {
+        showSection('personnel-form');
+        switchPersonnelTab('mc');
+      } else if (activeTab === 'handbook') {
+        showSection('handbook-form');
+      } else if (activeTab === 'invitation') {
+        showSection('invitation-form');
+      } else if (activeTab === 'food') {
+        showSection('food-form');
+        switchFoodTab('alacarte');
+      }
+    });
+
+    function showSection(sectionId) {
+      document.querySelectorAll('.form-section').forEach(el => {
+        el.classList.remove('active');
+      });
+      document.getElementById(sectionId).classList.add('active');
+    }
+
+    function switchSubTab(tabName) {
+      const parentForm = document.getElementById('dress-suit-form');
+      parentForm.querySelectorAll('.sub-tab').forEach(el => el.classList.remove('active'));
+      parentForm.querySelectorAll('.sub-section').forEach(el => el.classList.remove('active'));
+      
+      if(tabName === 'dress') {
+        parentForm.querySelector('.sub-tab:nth-child(1)').classList.add('active');
+        document.getElementById('sub-dress').classList.add('active');
+      } else if(tabName === 'suit') {
+        parentForm.querySelector('.sub-tab:nth-child(2)').classList.add('active');
+        document.getElementById('sub-suit').classList.add('active');
+      } else {
+        parentForm.querySelector('.sub-tab:nth-child(3)').classList.add('active');
+        document.getElementById('sub-accessory').classList.add('active');
+      }
+    }
+
+    function switchDecorTab(tabName) {
+      const parentForm = document.getElementById('decor-form');
+      parentForm.querySelectorAll('.sub-tab').forEach(el => el.classList.remove('active'));
+      parentForm.querySelectorAll('.sub-section').forEach(el => el.classList.remove('active'));
+      
+      if(tabName === 'stage') {
+        parentForm.querySelector('.sub-tab:nth-child(1)').classList.add('active');
+        document.getElementById('sub-stage').classList.add('active');
+      } else if(tabName === 'table') {
+        parentForm.querySelector('.sub-tab:nth-child(2)').classList.add('active');
+        document.getElementById('sub-table').classList.add('active');
+      }
+    }
+
+    function switchMediaTab(tabName) {
+      const parentForm = document.getElementById('media-form');
+      parentForm.querySelectorAll('.sub-tab').forEach(el => el.classList.remove('active'));
+      parentForm.querySelectorAll('.sub-section').forEach(el => el.classList.remove('active'));
+      
+      if(tabName === 'photo') {
+        parentForm.querySelector('.sub-tab:nth-child(1)').classList.add('active');
+        document.getElementById('sub-photo').classList.add('active');
+      } else if(tabName === 'video') {
+        parentForm.querySelector('.sub-tab:nth-child(2)').classList.add('active');
+        document.getElementById('sub-video').classList.add('active');
+      }
+    }
+
+    function switchRitualTab(tabName) {
+      const parentForm = document.getElementById('ritual-form');
+      parentForm.querySelectorAll('.sub-tab').forEach(el => el.classList.remove('active'));
+      parentForm.querySelectorAll('.sub-section').forEach(el => el.classList.remove('active'));
+      
+      if(tabName === 'wine') {
+        parentForm.querySelector('.sub-tab:nth-child(1)').classList.add('active');
+        document.getElementById('sub-wine').classList.add('active');
+      } else if(tabName === 'cake') {
+        parentForm.querySelector('.sub-tab:nth-child(2)').classList.add('active');
+        document.getElementById('sub-cake').classList.add('active');
+      }
+    }
+
+    function switchPersonnelTab(tabName) {
+      const parentForm = document.getElementById('personnel-form');
+      parentForm.querySelectorAll('.sub-tab').forEach(el => el.classList.remove('active'));
+      parentForm.querySelectorAll('.sub-section').forEach(el => el.classList.remove('active'));
+      
+      if(tabName === 'mc') {
+        parentForm.querySelector('.sub-tab:nth-child(1)').classList.add('active');
+        document.getElementById('sub-mc').classList.add('active');
+      } else if(tabName === 'band') {
+        parentForm.querySelector('.sub-tab:nth-child(2)').classList.add('active');
+        document.getElementById('sub-band').classList.add('active');
+      } else if(tabName === 'singer') {
+        parentForm.querySelector('.sub-tab:nth-child(3)').classList.add('active');
+        document.getElementById('sub-singer').classList.add('active');
+      }
+    }
+
+    function switchFoodTab(tabName) {
+      const parentForm = document.getElementById('food-form');
+      parentForm.querySelectorAll('.sub-tab').forEach(el => el.classList.remove('active'));
+      parentForm.querySelectorAll('.sub-section').forEach(el => el.classList.remove('active'));
+      
+      if(tabName === 'alacarte') {
+        parentForm.querySelector('.sub-tab:nth-child(1)').classList.add('active');
+        document.getElementById('sub-alacarte').classList.add('active');
+      } else if(tabName === 'combo') {
+        parentForm.querySelector('.sub-tab:nth-child(2)').classList.add('active');
+        document.getElementById('sub-combo').classList.add('active');
+      }
+    }
+  </script>
+
+</body>
+</html>

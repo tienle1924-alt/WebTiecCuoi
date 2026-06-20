@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cẩm Nang Cưới - CHP</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/static/styles.css">
+  <style>
+    .page-header {
+      margin: 40px 0;
+      text-align: center;
+    }
+    .divider-text {
+      display: flex;
+      align-items: center;
+      text-align: center;
+      color: var(--primary-gold);
+      font-size: 24px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .divider-text::before,
+    .divider-text::after {
+      content: '';
+      flex: 1;
+      border-bottom: 2px solid var(--primary-gold);
+    }
+    .divider-text:not(:empty)::before {
+      margin-right: .5em;
+    }
+    .divider-text:not(:empty)::after {
+      margin-left: .5em;
+    }
+    .handbook-content {
+      background-color: #fff;
+      border: 1px solid #eee;
+      padding: 40px;
+      border-radius: 8px;
+      font-size: 16px;
+      line-height: 1.8;
+      max-width: 900px;
+      margin: 0 auto 60px auto;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+
+
+
+  <!-- Main Header -->
+  <header class="main-header">
+    <div class="container">
+            <div class="logo">
+        <a href="{{ url_for('index') }}" style="display: flex; flex-direction: column; align-items: center; gap: 5px; line-height: 1; text-decoration: none; color: inherit;">
+          <span style="font-family: serif; font-size: 36px; font-weight: 700; letter-spacing: 2px; color: var(--primary-gold);">CHP</span>
+          <span style="font-size: 11px; font-weight: 500; letter-spacing: 1.5px; color: #ccc; text-transform: uppercase; font-family: 'Inter', sans-serif;">KHỞI NGUYÊN CỦA SỰ TRỌN VẸN</span>
+        </a>
+      </div>
+      
+
+
+      <div class="user-actions">
+        {% if session.get('user_name') %}
+          <div>
+            <span style="font-weight: 600; color: var(--primary-gold);">Chào mừng, {{ session.get('user_name') }}</span>
+          </div>
+          <a href="{{ url_for('logout') }}">
+            <div>
+              <i class="fa-solid fa-right-from-bracket"></i>
+              <span>Đăng xuất</span>
+            </div>
+          </a>
+        {% else %}
+          <a href="{{ url_for('login') }}">
+            <div>
+              <i class="fa-regular fa-user"></i>
+              <span>Đăng nhập</span>
+            </div>
+          </a>
+        {% endif %}
+        <div>
+          <i class="fa-solid fa-cart-shopping"></i>
+          <span>Giỏ hàng</span>
+          <span style="background: red; color: white; border-radius: 50%; padding: 2px 6px; font-size: 10px; margin-left: -5px; margin-top: -10px;">2</span>
+        </div>
+        <div>
+          <i class="fa-solid fa-location-dot"></i>
+          <span>Hồ Chí Minh</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Categories Nav -->
+  <nav class="categories-nav">
+    <div class="container">
+      <ul class="categories-list">
+        <li onclick="window.location.href='{{ url_for('restaurants_page') }}'"><i class="fa-solid fa-building"></i>Địa điểm<br>(Nhà hàng)</li>
+        <li onclick="window.location.href='{{ url_for('dresses_suits_page') }}'"><i class="fa-solid fa-person-dress"></i>Váy & Vét<br>Cưới</li>
+        <li onclick="window.location.href='{{ url_for('decor_page') }}'"><i class="fa-solid fa-fan"></i>Trang trí</li>
+        <li onclick="window.location.href='{{ url_for('media_page') }}'"><i class="fa-solid fa-camera"></i>Chụp ảnh /<br>Quay phim</li>
+        <li onclick="window.location.href='{{ url_for('rituals_page') }}'"><i class="fa-regular fa-gem"></i>Nghi thức lễ</li>
+        <li onclick="window.location.href='{{ url_for('personnel_page') }}'"><i class="fa-solid fa-microphone"></i>Nhân sự<br>sân khấu</li>
+        <li onclick="window.location.href='{{ url_for('handbook_page') }}'"><i class="fa-solid fa-book"></i>Cẩm nang<br>Cưới</li>
+        <li onclick="window.location.href='{{ url_for('invitations_page') }}'"><i class="fa-regular fa-envelope"></i>Thiệp<br>cưới</li>
+        <li onclick="window.location.href='{{ url_for('food_page') }}'"><i class="fa-solid fa-utensils"></i>Đồ ăn</li>
+        <li><i class="fa-solid fa-fire"></i>Ưu đãi<br>Hot</li>
+              <li onclick="window.location.href='{{ url_for('booking') }}'"><i class="fa-solid fa-calendar-check"></i>Đặt lịch<br>cưới</li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content container">
+    
+    <div class="page-header">
+      <div class="divider-text">
+        <span>Cẩm Nang Cưới</span>
+      </div>
+    </div>
+
+    <!-- Handbook Content Area -->
+    <div class="handbook-content">
+{{ handbook_content }}
+    </div>
+
+  </main>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>

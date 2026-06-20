@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Quản trị hệ thống - Thế Giới Tiệc Cưới</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary-gold: #c39d6b;
+      --dark-bg: #2b2b2b;
+      --light-bg: #f4f6f9;
+      --border-color: #eaeaea;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background-color: var(--light-bg); color: #333; display: flex; height: 100vh; overflow: hidden; }
+    
+    /* Sidebar */
+    .sidebar { width: 260px; background-color: var(--dark-bg); color: #fff; display: flex; flex-direction: column; box-shadow: 2px 0 10px rgba(0,0,0,0.1); z-index: 10; }
+    .sidebar-header { padding: 25px 20px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .sidebar-header h2 { color: var(--primary-gold); font-size: 22px; font-weight: 700; letter-spacing: 1px; }
+    .sidebar-header p { font-size: 13px; margin-top: 8px; color: #aaa; }
+    .sidebar-menu { flex: 1; padding-top: 25px; }
+    .sidebar-menu button {
+      width: 100%; padding: 16px 25px; background: none; border: none; color: #ccc; text-align: left;
+      font-size: 15px; font-weight: 500; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; gap: 15px;
+    }
+    .sidebar-menu button:hover, .sidebar-menu button.active {
+      background-color: rgba(255,255,255,0.05); color: var(--primary-gold); border-left: 4px solid var(--primary-gold);
+    }
+    .sidebar-footer { padding: 20px; border-top: 1px solid rgba(255,255,255,0.1); }
+    .sidebar-footer a { color: #bbb; text-decoration: none; display: flex; align-items: center; gap: 10px; font-size: 14px; transition: 0.3s; }
+    .sidebar-footer a:hover { color: #fff; }
+    
+    /* Main Content */
+    .main-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .topbar {
+      height: 70px; background: #fff; border-bottom: 1px solid var(--border-color);
+      display: flex; align-items: center; justify-content: flex-end; padding: 0 40px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+    }
+    .user-profile { font-weight: 600; display: flex; align-items: center; gap: 12px; color: #444; }
+    .user-profile i { font-size: 20px; color: var(--primary-gold); background: rgba(195,157,107,0.1); padding: 10px; border-radius: 50%; }
+    
+    .content-area { flex: 1; padding: 40px; overflow-y: auto; }
+    
+    .card { background: #fff; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); padding: 25px 30px; margin-bottom: 25px; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+    .card-header h3 { font-size: 18px; color: #222; font-weight: 700; }
+    
+    /* Data Table */
+    .data-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+    .data-table th, .data-table td { padding: 16px 20px; text-align: left; border-bottom: 1px solid #f0f0f0; }
+    .data-table th { background-color: #fafbfc; font-weight: 600; color: #555; text-transform: uppercase; font-size: 12px; letter-spacing: 0.5px; }
+    .data-table th:first-child { border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
+    .data-table th:last-child { border-top-right-radius: 8px; border-bottom-right-radius: 8px; }
+    .data-table tr { transition: all 0.2s; }
+    .data-table tr:hover { background-color: #f8f9fa; transform: translateY(-1px); box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
+    
+    /* Badges */
+    .badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+    .badge::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; }
+    .badge-active { background-color: #e8f5e9; color: #2e7d32; }
+    .badge-active::before { background-color: #2e7d32; }
+    .badge-locked { background-color: #fce8e6; color: #d93025; }
+    .badge-locked::before { background-color: #d93025; }
+    
+    /* Form & Buttons */
+    .action-form { display: flex; align-items: center; gap: 10px; }
+    .role-select {
+      padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; font-family: inherit; font-size: 13px;
+      color: #444; outline: none; transition: border-color 0.2s; background-color: #fff;
+    }
+    .role-select:focus { border-color: var(--primary-gold); }
+    
+    .btn { padding: 8px 16px; font-family: inherit; font-size: 13px; font-weight: 600; border: none; border-radius: 6px; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-update { background: var(--primary-gold); color: white; box-shadow: 0 2px 6px rgba(195,157,107,0.3); }
+    .btn-update:hover { background: #b08d5c; transform: translateY(-1px); box-shadow: 0 4px 10px rgba(195,157,107,0.4); }
+    .btn-lock { background: #fce8e6; color: #d93025; }
+    .btn-lock:hover { background: #fad2ce; }
+    .btn-unlock { background: #e8f5e9; color: #2e7d32; }
+    .btn-unlock:hover { background: #cce8d1; }
+    
+    /* Alerts */
+    .alert { padding: 15px 20px; border-radius: 8px; margin-bottom: 25px; display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 14px; animation: slideDown 0.3s ease-out; }
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    .alert-success { background-color: #e8f5e9; color: #2e7d32; border-left: 4px solid #2e7d32; }
+    .alert-error { background-color: #fce8e6; color: #d93025; border-left: 4px solid #d93025; }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h2>TGTC</h2>
+      <p>Hệ thống Quản trị</p>
+    </div>
+    <div class="sidebar-menu">
+      <button class="active"><i class="fa-solid fa-users-gear"></i> Quản lý tài khoản</button>
+      <a href="{{ url_for('index') }}" style="width: 100%; padding: 16px 25px; background: none; border: none; color: #ccc; text-align: left; font-size: 15px; font-weight: 500; text-decoration: none; display: flex; align-items: center; gap: 15px; transition: all 0.3s;"><i class="fa-solid fa-globe"></i> Về trang chủ</a>
+    </div>
+    <div class="sidebar-footer">
+      <a href="{{ url_for('logout') }}"><i class="fa-solid fa-right-from-bracket"></i> Đăng xuất</a>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="topbar">
+      <div class="user-profile">
+        <i class="fa-solid fa-shield-halved"></i>
+        Xin chào, {{ session.get('user_name', 'Admin') }}
+      </div>
+    </div>
+    
+    <div class="content-area">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+              <i class="fa-solid {% if category == 'success' %}fa-circle-check{% else %}fa-circle-exclamation{% endif %}"></i>
+              {{ message }}
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Danh sách Tài khoản Hệ thống</h3>
+        </div>
+        <div style="overflow-x: auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tài khoản</th>
+                <th>Họ và tên</th>
+                <th>Trạng thái</th>
+                <th>Phân quyền</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for username, user_info in users.items() %}
+              <tr>
+                <td><strong>{{ username }}</strong></td>
+                <td>{{ user_info.fullname or 'Chưa cập nhật' }}</td>
+                <td>
+                  {% if user_info.status == 'active' %}
+                    <span class="badge badge-active">Hoạt động</span>
+                  {% else %}
+                    <span class="badge badge-locked">Đã khóa</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <form action="{{ url_for('update_user_role', username=username) }}" method="POST" class="action-form">
+                    <select name="role" class="role-select">
+                      <option value="Customer" {% if user_info.role == 'Customer' %}selected{% endif %}>Khách hàng</option>
+                      <option value="Partner" {% if user_info.role == 'Partner' %}selected{% endif %}>Đối tác</option>
+                      <option value="Employee" {% if user_info.role == 'Employee' %}selected{% endif %}>Nhân viên</option>
+                      <option value="Manager" {% if user_info.role == 'Manager' %}selected{% endif %}>Quản lý</option>
+                      <option value="Admin" {% if user_info.role == 'Admin' %}selected{% endif %}>Admin</option>
+                    </select>
+                    <button type="submit" class="btn btn-update"><i class="fa-solid fa-floppy-disk"></i> Lưu</button>
+                  </form>
+                </td>
+                <td>
+                  <form action="{{ url_for('update_user_status', username=username) }}" method="POST" style="display:inline;">
+                    {% if user_info.status == 'active' %}
+                      <input type="hidden" name="status" value="locked">
+                      <button type="submit" class="btn btn-lock"><i class="fa-solid fa-lock"></i> Khóa</button>
+                    {% else %}
+                      <input type="hidden" name="status" value="active">
+                      <button type="submit" class="btn btn-unlock"><i class="fa-solid fa-unlock"></i> Mở khóa</button>
+                    {% endif %}
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

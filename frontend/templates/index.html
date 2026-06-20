@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thế Giới Tiệc Cưới - Marketplace</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+
+
+  <!-- Main Header -->
+  <header class="main-header">
+    <div class="container">
+            <div class="logo">
+        <a href="{{ url_for('index') }}" style="display: flex; flex-direction: column; align-items: center; gap: 5px; line-height: 1; text-decoration: none; color: inherit;">
+          <span style="font-family: serif; font-size: 36px; font-weight: 700; letter-spacing: 2px; color: var(--primary-gold);">CHP</span>
+          <span style="font-size: 11px; font-weight: 500; letter-spacing: 1.5px; color: #ccc; text-transform: uppercase; font-family: 'Inter', sans-serif;">KHỞI NGUYÊN CỦA SỰ TRỌN VẸN</span>
+        </a>
+      </div>
+      
+
+
+      <div class="user-actions">
+        {% if session.get('user_name') %}
+          <div>
+            <span style="font-weight: 600; color: var(--primary-gold);">Chào mừng, {{ session.get('user_name') }}</span>
+          </div>
+          <a href="{{ url_for('logout') }}">
+            <div>
+              <i class="fa-solid fa-right-from-bracket"></i>
+              <span>Đăng xuất</span>
+            </div>
+          </a>
+        {% else %}
+          <a href="{{ url_for('login') }}">
+            <div>
+              <i class="fa-regular fa-user"></i>
+              <span>Đăng nhập</span>
+            </div>
+          </a>
+        {% endif %}
+        <a href="{{ url_for('cart_page') }}" style="text-decoration: none; color: inherit;">
+          <div>
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span>Giỏ hàng</span>
+            <span id="cart-count-badge" style="background: red; color: white; border-radius: 50%; padding: 2px 6px; font-size: 10px; margin-left: -5px; margin-top: -10px;">{{ cart_count }}</span>
+          </div>
+        </a>
+        <div>
+          <i class="fa-solid fa-location-dot"></i>
+          <span>Hồ Chí Minh</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Categories Nav -->
+  <nav class="categories-nav">
+    <div class="container">
+      <ul class="categories-list">
+        <li onclick="window.location.href='{{ url_for('restaurants_page') }}'"><i class="fa-solid fa-building"></i>Địa điểm<br>(Nhà hàng)</li>
+        <li onclick="window.location.href='{{ url_for('dresses_suits_page') }}'"><i class="fa-solid fa-person-dress"></i>Váy & Vét<br>Cưới</li>
+        <li onclick="window.location.href='{{ url_for('decor_page') }}'"><i class="fa-solid fa-fan"></i>Trang trí</li>
+        <li onclick="window.location.href='{{ url_for('media_page') }}'"><i class="fa-solid fa-camera"></i>Chụp ảnh /<br>Quay phim</li>
+        <li onclick="window.location.href='{{ url_for('rituals_page') }}'"><i class="fa-regular fa-gem"></i>Nghi thức lễ</li>
+        <li onclick="window.location.href='{{ url_for('personnel_page') }}'"><i class="fa-solid fa-microphone"></i>Nhân sự<br>sân khấu</li>
+        <li onclick="window.location.href='{{ url_for('handbook_page') }}'"><i class="fa-solid fa-book"></i>Cẩm nang<br>Cưới</li>
+        <li onclick="window.location.href='{{ url_for('invitations_page') }}'"><i class="fa-regular fa-envelope"></i>Thiệp<br>cưới</li>
+        <li onclick="window.location.href='{{ url_for('food_page') }}'"><i class="fa-solid fa-utensils"></i>Đồ ăn</li>
+              <li onclick="window.location.href='{{ url_for('booking') }}'"><i class="fa-solid fa-calendar-check"></i>Đặt lịch<br>cưới</li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero-section full-width" style="margin: 0; padding: 0;">
+    <div class="hero-banner" style="border-radius: 0; margin: 0;">
+      <div class="hero-overlay">
+        <h2 style="text-transform: none; max-width: 600px; font-size: 28px; line-height: 1.5;">Hành trình chung đôi sẽ không còn những ngày tháng mệt nhoài tìm kiếm dịch vụ.</h2>
+        <p style="font-size: 18px; max-width: 600px; line-height: 1.6; margin-bottom: 30px;">Hai bạn cứ việc rạng rỡ yêu nhau, phần trọn vẹn hãy để hệ sinh thái của CHP lo.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <main class="main-content about-section">
+    <div class="about-header text-center">
+      <h3 class="about-subtitle">GIỚI THIỆU VỀ</h3>
+      <h2 class="about-title-script">Chúc Hạnh Phúc</h2>
+      <h1 class="about-title-main">CHP</h1>
+      <p class="about-slogan">KHỞI NGUYÊN CỦA SỰ TRỌN VẸN</p>
+      <hr class="about-divider">
+    </div>
+    <div class="about-body">
+      <p><strong>Câu chuyện thương hiệu</strong><br>
+      Đám cưới không chỉ là một buổi thiết đãi khách mời, mà là cột mốc lịch sử đánh dấu sự chuyển giao kỳ diệu của một đời người. Tuy nhiên, thực tế là đằng sau những khoảnh khắc lộng lẫy trên sân khấu thường là hàng tháng trời lo âu, mệt mỏi và kiệt sức của cô dâu chú rể giữa biển thông tin dịch vụ bạt ngàn.</p>
+      <p>Thấu hiểu được khối lượng công việc khổng lồ và áp lực đó, CHP (Cưới Hạnh Phúc) ra đời. Chúng tôi không định vị mình chỉ là một cuốn danh bạ trung gian. CHP là một hệ sinh thái cưới hỏi toàn diện – nơi mọi nút thắt trong quá trình chuẩn bị ngày trọng đại đều được gỡ rối bằng các giải pháp công nghệ minh bạch, nhanh chóng và tối ưu nhất.</p>
+      <p><strong>Giá trị cốt lõi: "Minh bạch - Tiện lợi - Cá nhân hóa"</strong><br>
+      Minh bạch tuyệt đối: Không có chi phí ẩn, không có những báo giá mập mờ. Mọi dịch vụ từ sảnh tiệc, nhiếp ảnh gia đến đội ngũ trang trí đều được niêm yết thông tin và giá cả rõ ràng ngay trên nền tảng, giúp bạn dễ dàng so sánh và quản lý ngân sách.</p>
+      <p>Tiện lợi tối đa: Chỉ với vài cú click chuột, bạn có thể tìm kiếm, sắp xếp và đặt lịch hàng loạt dịch vụ uy tín thay vì phải tự mình rong ruổi khảo sát hàng chục studio hay nhà hàng khác nhau.</p>
+      <p>Tôn trọng cá tính riêng: Đám cưới của bạn phải mang câu chuyện của bạn. Hệ thống của CHP cung cấp sự tự do tinh chỉnh trong từng gói dịch vụ, giúp bạn biến những ý tưởng cưới độc đáo nhất thành hiện thực.</p>
+      <p><strong>Sứ mệnh</strong><br>
+      Đơn giản hóa hành trình cưới hỏi. Chúng tôi lấy đi những gánh nặng hậu cần để trả lại cho các cặp đôi đặc quyền lớn nhất trong ngày vui của chính họ: Được thảnh thơi tận hưởng niềm hạnh phúc.</p>
+    </div>
+  </main>
+
+  <!-- Services Section -->
+  <section class="services-section">
+    <div class="services-header text-center">
+      <h3 class="services-subtitle">DỊCH VỤ</h3>
+      <h2 class="services-title">Chúng tôi mang đến cho bạn</h2>
+    </div>
+    
+    <div class="services-grid">
+      <!-- Row 1 -->
+      <div class="service-row">
+        <div class="service-content">
+          <h4>TIỆC CƯỚI HOÀN MỸ THEO CÁCH CỦA BẠN</h4>
+          <p>Tại Chúc Hạnh Phúc (CHP), chúng tôi tin rằng sự hoàn mỹ không phải là một khuôn mẫu cứng nhắc. Nó được kiến tạo từ chính cá tính của bạn, kết hợp cùng sự tỉ mỉ, chuẩn xác và chuyên nghiệp từ đội ngũ của chúng tôi.</p>
+
+        </div>
+        <div class="service-image" style="background-image: url('/static/assets/wedding_decor_1781787704204.png');"></div>
+      </div>
+
+      <!-- Row 2 -->
+      <div class="service-row reverse">
+        <div class="service-content">
+          <h4>CHÚNG TÔI MANG ĐẾN SỰ AN TÂM CHO NGÀY TRỌNG ĐẠI CỦA BẠN</h4>
+          <p>Bằng nền tảng công nghệ minh bạch báo giá và quy trình sàng lọc nhà cung cấp khắt khe, chúng tôi giúp bạn tối ưu hóa ngân sách, tiết kiệm hàng tuần lễ khảo sát mệt mỏi. Bạn chỉ việc tự do sáng tạo kịch bản cho ngày vui của mình, toàn bộ khâu chuẩn bị hậu cần và kết nối dịch vụ đã có CHP vận hành trơn tru.</p>
+        </div>
+        <div class="service-image" style="background-image: url('/static/assets/hero_banner_1781787558524.png');"></div>
+      </div>
+
+      <!-- Row 3 -->
+      <div class="service-row">
+        <div class="service-content">
+          <h4>MẠNG LƯỚI ĐỐI TÁC UY TÍN HÀNG ĐẦU</h4>
+          <p>Tại Chúc Hạnh Phúc (CHP), chúng tôi tự hào thiết lập mối quan hệ hợp tác chiến lược với những đối tác lớn và danh tiếng nhất trong ngành sự kiện cưới. Từ các hệ thống trung tâm hội nghị tiệc cưới đẳng cấp, các thương hiệu váy cưới dẫn đầu xu hướng, cho đến những studio nhiếp ảnh dày dặn kinh nghiệm. Mọi nhà cung cấp trên hệ thống đều trải qua quy trình kiểm duyệt khắt khe, nhằm đảm bảo mỗi dịch vụ bạn lựa chọn đều đạt chuẩn mực chất lượng cao nhất và mang lại sự an tâm tuyệt đối.</p>
+        </div>
+        <div class="service-image" style="background-image: url('/static/assets/handshake.png');"></div>
+      </div>
+    </div>
+  </section>
+  <!-- Main Footer -->
+  <footer class="main-footer">
+    <div class="container footer-content">
+      <!-- Cột 1 -->
+      <div class="footer-col brand-col">
+        <div class="logo footer-logo">
+          <span style="font-family: serif; font-size: 32px; font-weight: 700; letter-spacing: 2px;">CHP</span>
+        </div>
+        <p class="footer-slogan">Bạn cứ việc rạng rỡ yêu nhau, phần trọn vẹn hãy để Chúc Hạnh Phúc (CHP) lo.</p>
+        <ul class="footer-contact">
+          <li><i class="fa-solid fa-location-dot"></i> 123 Xô Viết Nghệ Tĩnh, P.Bình Thạch, Tp Hồ Chí Minh</li>
+          <li><i class="fa-solid fa-phone"></i> Hotline tư vấn: 0978170220</li>
+          <li><i class="fa-solid fa-envelope"></i> Email: CHP@gmail.com</li>
+          <li><i class="fa-solid fa-clock"></i> Giờ làm việc: Thứ 2 - Chủ Nhật: 08:00 - 21:00</li>
+                <li onclick="window.location.href='{{ url_for('booking') }}'"><i class="fa-solid fa-calendar-check"></i>Đặt lịch<br>cưới</li>
+      </ul>
+      </div>
+
+      <!-- Cột 2 -->
+      <div class="footer-col">
+        <h4 class="footer-title">Chính sách & Quy định</h4>
+        <ul class="footer-links">
+          <li><a href="#">Điều khoản sử dụng</a></li>
+          <li><a href="#">Chính sách bảo mật thông tin cá nhân</a></li>
+                <li onclick="window.location.href='{{ url_for('booking') }}'"><i class="fa-solid fa-calendar-check"></i>Đặt lịch<br>cưới</li>
+      </ul>
+      </div>
+
+      <!-- Cột 3 -->
+      <div class="footer-col">
+        <h4 class="footer-title">Khám phá Dịch vụ</h4>
+        <ul class="footer-links">
+          <li><a href="{{ url_for('restaurants_page') }}">Địa điểm nhà hàng</a></li>
+          <li><a href="{{ url_for('dresses_suits_page') }}">Váy & vét cưới</a></li>
+          <li><a href="{{ url_for('decor_page') }}">Trang trí</a></li>
+          <li><a href="{{ url_for('media_page') }}">Chụp ảnh & Quay phim</a></li>
+          <li><a href="#">Trang phục & Nhẫn cưới</a></li>
+                <li onclick="window.location.href='{{ url_for('booking') }}'"><i class="fa-solid fa-calendar-check"></i>Đặt lịch<br>cưới</li>
+      </ul>
+      </div>
+    </div>
+
+    <!-- Dải dưới cùng -->
+    <div class="footer-bottom">
+      <div class="container footer-bottom-inner">
+        <div class="footer-copyright">
+          © 2026 Chúc Hạnh Phúc (CHP). Đã đăng ký bản quyền.
+        </div>
+        <div class="footer-social">
+          <a href="https://www.facebook.com/le.tien.203990" target="_blank" title="Facebook"><i class="fa-brands fa-facebook"></i></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
